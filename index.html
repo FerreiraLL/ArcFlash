@@ -193,10 +193,11 @@
 
 
     /* Etiqueta (impressa e colada no painel): sempre clara, independente do tema */
-    .etq-wrap{display:flex; flex-direction:column; align-items:center; gap:16px; margin:auto;}
-    #tab-etiqueta.active{display:flex;}
-    #tab-etiqueta.etq-alinhado{position:relative;}
-    #tab-etiqueta.etq-alinhado .btn-print{position:absolute; left:50%; transform:translateX(-50%);}
+    /* Relatório: botão de imprimir, etiqueta e memória de cálculo empilhados (mesma ordem do PDF) */
+    .rel-wrap{display:flex; flex-direction:column; align-items:center; gap:16px;}
+    .rel-wrap .result{width:100%; min-width:0;}
+    #etq-box{display:flex; justify-content:center; width:100%; min-width:0;}
+    #etq-box .safety-sticker{flex:none;}
     .btn-print{
       display:inline-flex; align-items:center; gap:8px; cursor:pointer;
       background:var(--panel-raised); color:var(--text); border:1px solid var(--line);
@@ -231,13 +232,29 @@
     .sticker-footer{padding:7px 12px; font-size:10px; color:#444444; background:#f4f4f4; border-top:2px solid #111111; text-align:center;}
     #folha{display:none;}
 
+    /* Folha A4 do PDF: cabeçalho + etiqueta + memória de cálculo, sempre em uma única página */
     @media print{
       @page{size:A4 portrait; margin:0mm;}
       :root{color-scheme:light !important;}
-      html,body{height:auto !important; overflow:visible !important; background:#ffffff !important; display:block !important; margin:0 !important; padding:0 !important;}
+      html,body{height:auto !important; min-height:0 !important; overflow:visible !important; background:#ffffff !important; display:block !important; margin:0 !important; padding:0 !important;}
       body > *:not(#folha){display:none !important;}
-      #folha{display:grid !important; grid-template-columns:145mm; grid-auto-rows:100mm; justify-content:center; padding-top:10mm;}
-      #folha .safety-sticker{zoom:1 !important; box-shadow:none; margin:0; break-inside:avoid;}
+      #folha{
+        display:flex !important; flex-direction:column; align-items:center;
+        width:210mm; height:296mm; padding:10mm 12mm 0; box-sizing:border-box; overflow:hidden;
+        background:#ffffff; color:#111111; break-after:avoid; page-break-after:avoid;
+      }
+      #folha .folha-cab{
+        align-self:stretch; display:flex; justify-content:space-between; align-items:baseline; gap:8mm;
+        padding-bottom:2mm; margin-bottom:6mm; border-bottom:.4mm solid #111111;
+        font:600 11pt 'IBM Plex Sans',sans-serif; color:#111111;
+      }
+      #folha .folha-cab span:last-child{font:500 10pt 'IBM Plex Mono',monospace; white-space:nowrap;}
+      #folha .safety-sticker{zoom:1 !important; flex:none; box-shadow:none; margin:0; break-inside:avoid;}
+      #folha pre{
+        margin:0; width:auto; max-width:none; white-space:pre; color:#333333; line-height:1.25;
+        font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+      }
+      #folha pre .v{color:#111111; font-weight:600;}
     }
   </style>
 </head>
@@ -387,13 +404,50 @@
 
       <div class="painel abas">
         <div class="tab-nav" role="tablist" aria-label="Detalhamento">
+          <button class="tab-btn active" role="tab" id="tb-relatorio" aria-controls="tab-relatorio" aria-selected="true" type="button">Relatório</button>
           <button class="tab-btn" role="tab" id="tb-regras" aria-controls="tab-regras" aria-selected="false" tabindex="-1" type="button">Regras de Cálculo</button>
-          <button class="tab-btn active" role="tab" id="tb-memorial" aria-controls="tab-memorial" aria-selected="true" type="button">Memória de Cálculo</button>
-          <button class="tab-btn" role="tab" id="tb-etiqueta" aria-controls="tab-etiqueta" aria-selected="false" tabindex="-1" type="button">Etiqueta</button>
         </div>
-        <div class="tab-pane active" role="tabpanel" id="tab-memorial" aria-labelledby="tb-memorial">
-          <div class="result" id="out">
-            <pre id="txt">Preencha os dados de entrada e clique em CALCULAR.</pre>
+        <div class="tab-pane active" role="tabpanel" id="tab-relatorio" aria-labelledby="tb-relatorio">
+          <div class="rel-wrap">
+            <button class="btn-print" id="btn-print" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              Imprimir / Salvar PDF
+            </button>
+            <div id="etq-box">
+            <div class="safety-sticker" id="etiqueta">
+              <div class="sticker-header">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L1 21H23L12 2ZM12 6L19.5 19H4.5L12 6ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z"/></svg>
+                PERIGO
+              </div>
+              <div class="sticker-subhead">RISCO DE CHOQUE E ARCO ELÉTRICO</div>
+
+              <div class="sticker-body">
+                <div class="sb-col">
+                  <h4>Parâmetros</h4>
+                  <div class="sb-items">
+                  <div class="sb-item sb-full"><div class="lbl">Identificação (ID):</div><div class="val" id="et-id">--</div></div>
+                  <div class="sb-item"><div class="lbl">Energia Incidente (EI):</div><div class="val destaque" id="et-ei">--</div></div>
+                  <div class="sb-item"><div class="lbl">Tensão do Sistema (V):</div><div class="val" id="et-v">--</div></div>
+                  <div class="sb-item"><div class="lbl">Distância de Trabalho (D):</div><div class="val" id="et-d">--</div></div>
+                  <div class="sb-item"><div class="lbl">Corrente de Curto-Circuito (ICC):</div><div class="val" id="et-icc">--</div></div>
+                  <div class="sb-item"><div class="lbl">Limite de Aprox. Seguro (LAS):</div><div class="val" id="et-las">--</div></div>
+                  <div class="sb-item"><div class="lbl">Corrente de Arco Elétrico (Iarc):</div><div class="val" id="et-iarc">--</div></div>
+                  </div>
+                </div>
+
+                <div class="sb-col sb-col-dir">
+                  <h4>E.P.I. requerido</h4>
+                  <div class="sb-item"><div class="val val-texto" id="et-epi">Texto de recomendação de EPI</div></div>
+                </div>
+              </div>
+
+              <div class="sticker-footer">Ref.: ABNT NBR 17227:2025 / IEEE 1584:2018</div>
+            </div>
+
+            </div>
+            <div class="result" id="out">
+              <pre id="txt">Preencha os dados de entrada e clique em CALCULAR.</pre>
+            </div>
           </div>
         </div>
         <div class="tab-pane" role="tabpanel" id="tab-regras" aria-labelledby="tb-regras">
@@ -600,45 +654,6 @@ HOA:14300V:  {k1: 2.04049,  k2: 0.177, k3: 1.005092,  k4: 0, k5: 0, k6: 7.859e-1
 
         </div>
 
-        <div class="tab-pane" role="tabpanel" id="tab-etiqueta" aria-labelledby="tb-etiqueta">
-          <div class="etq-wrap">
-
-            <div class="safety-sticker" id="etiqueta">
-              <div class="sticker-header">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L1 21H23L12 2ZM12 6L19.5 19H4.5L12 6ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z"/></svg>
-                PERIGO
-              </div>
-              <div class="sticker-subhead">RISCO DE CHOQUE E ARCO ELÉTRICO</div>
-
-              <div class="sticker-body">
-                <div class="sb-col">
-                  <h4>Parâmetros</h4>
-                  <div class="sb-items">
-                  <div class="sb-item sb-full"><div class="lbl">Identificação (ID):</div><div class="val" id="et-id">--</div></div>
-                  <div class="sb-item"><div class="lbl">Energia Incidente (EI):</div><div class="val destaque" id="et-ei">--</div></div>
-                  <div class="sb-item"><div class="lbl">Tensão do Sistema (V):</div><div class="val" id="et-v">--</div></div>
-                  <div class="sb-item"><div class="lbl">Distância de Trabalho (D):</div><div class="val" id="et-d">--</div></div>
-                  <div class="sb-item"><div class="lbl">Corrente de Curto-Circuito (ICC):</div><div class="val" id="et-icc">--</div></div>
-                  <div class="sb-item"><div class="lbl">Limite de Aprox. Seguro (LAS):</div><div class="val" id="et-las">--</div></div>
-                  <div class="sb-item"><div class="lbl">Corrente de Arco Elétrico (Iarc):</div><div class="val" id="et-iarc">--</div></div>
-                  </div>
-                </div>
-
-                <div class="sb-col sb-col-dir">
-                  <h4>E.P.I. requerido</h4>
-                  <div class="sb-item"><div class="val val-texto" id="et-epi">Texto de recomendação de EPI</div></div>
-                </div>
-              </div>
-
-              <div class="sticker-footer">Ref.: ABNT NBR 17227:2025 / IEEE 1584:2018</div>
-            </div>
-
-            <button class="btn-print" id="btn-print" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-              Imprimir / Salvar PDF
-            </button>
-          </div>
-        </div>
       </div>
 
     </section>
@@ -648,31 +663,49 @@ HOA:14300V:  {k1: 2.04049,  k2: 0.177, k3: 1.005092,  k4: 0, k5: 0, k6: 7.859e-1
 <!-- #endregion DADOS DE ENTRADA -->
 
 <script>
-//#region Impressão da etiqueta
-// Folha A4 com 1 etiqueta de 145 x 100 mm, montada só no momento de imprimir.
+//#region Impressão (relatório)
+// Folha A4 única: cabeçalho (título + data), etiqueta de 145 x 100 mm e memória de cálculo, montada só no momento de imprimir.
+const A4_ALTURA_MM = 296, MARGEM_SUP_MM = 10, CAB_MM = 6 + 2 + 6, ETQ_MM = 100, MARGEM_INF_MM = 8;
 function montarFolha(){
   desmontarFolha();
-  const modelo = document.getElementById('etiqueta');
   const folha = document.createElement('div');
   folha.id = 'folha';
-  for (let i = 0; i < 1; i++) {
-    const c = modelo.cloneNode(true);
-    c.removeAttribute('id'); c.style.zoom = '';
-    c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-    folha.appendChild(c);
-  }
+
+  const cab = document.createElement('div');
+  cab.className = 'folha-cab';
+  const tit = document.createElement('span'); tit.textContent = tituloRelatorio();
+  const dt  = document.createElement('span'); dt.textContent  = new Date().toLocaleDateString('pt-BR'); // só a data, sem hora
+  cab.append(tit, dt);
+  folha.appendChild(cab);
+
+  const et = document.getElementById('etiqueta').cloneNode(true);
+  et.removeAttribute('id'); et.style.zoom = '';
+  et.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  folha.appendChild(et);
+
+  // Memória: fonte calculada para caber no restante da folha, com 2 linhas em branco abaixo da etiqueta.
+  const mem = document.createElement('pre');
+  mem.innerHTML = document.getElementById('txt').innerHTML;
+  const linhas = mem.textContent.replace(/\n$/, '').split('\n').length + 2; // +2 = espaçamento acima da memória
+  const livre  = A4_ALTURA_MM - MARGEM_SUP_MM - CAB_MM - ETQ_MM - MARGEM_INF_MM;
+  const fonte  = Math.min(3.4, livre / (linhas * 1.25));                     // em mm (3,4 mm ≈ 9,6 pt)
+  mem.style.fontSize  = fonte.toFixed(2) + 'mm';
+  mem.style.marginTop = (2 * 1.25 * fonte).toFixed(2) + 'mm';
+  folha.appendChild(mem);
+
   document.body.appendChild(folha);
 }
 function desmontarFolha(){ const f = document.getElementById('folha'); if (f) f.remove(); }
 const tituloOriginal = document.title;
-function tituloEtiqueta(){
+function tituloRelatorio(){
   const lim = s => s.replace(/[\\/:*?"<>|\s]+/g, '');
   const id = lim(document.getElementById('et-id').textContent);
   const ei = lim(document.getElementById('et-ei').textContent.split('cal')[0]); // só o número (ex.: 2,4)
-  return `Etiqueta ArcFlash - ${id} - EI ${ei}`;
+  return `ArcFlash - ${id} - EI ${ei}`;
 }
+// O iPhone usa o título da página como nome do PDF, então ele fica definido enquanto a aba Relatório estiver aberta.
 function sincronizarTitulo(){
-  document.title = document.getElementById('tab-etiqueta').classList.contains('active') ? tituloEtiqueta() : tituloOriginal;
+  document.title = document.getElementById('tab-relatorio').classList.contains('active') ? tituloRelatorio() : tituloOriginal;
 }
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => requestAnimationFrame(sincronizarTitulo)));
 document.getElementById('calc').addEventListener('click', () => requestAnimationFrame(sincronizarTitulo));
@@ -680,37 +713,21 @@ function prepararImpressao(){ sincronizarTitulo(); montarFolha(); }
 function encerrarImpressao(){ desmontarFolha(); }
 window.addEventListener('beforeprint', prepararImpressao);
 window.addEventListener('afterprint', encerrarImpressao);
-document.getElementById('btn-print').addEventListener('click', () => { sincronizarTitulo(); window.print(); });
+document.getElementById('btn-print').addEventListener('click', () => { prepararImpressao(); window.print(); });
 
-// Na tela, reduz a prévia da etiqueta só o necessário para caber no quadro (na impressão o tamanho é sempre 100%).
+// Na tela, reduz a prévia da etiqueta só o necessário para caber na largura (na impressão o tamanho é sempre 100%).
 function ajustarEtiqueta(){
-  const pane = document.getElementById('tab-etiqueta'), st = document.getElementById('etiqueta'), btn = document.getElementById('btn-print'), calc = document.getElementById('calc');
-  if (!pane.classList.contains('active')) return;
+  const box = document.getElementById('etq-box'), st = document.getElementById('etiqueta');
+  if (!box.offsetParent) return;
   st.style.zoom = 1;
-  const cs = getComputedStyle(pane);
-  const padT = parseFloat(cs.paddingTop), padB = parseFloat(cs.paddingBottom);
-  const livreW = pane.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const lateral = window.matchMedia('(min-width:1101px)').matches; // painel de dados ao lado: botão alinhado ao centro do "Calcular"
-  let livreH;
-  pane.classList.toggle('etq-alinhado', lateral);
-  if (lateral) {
-    const pr = pane.getBoundingClientRect(), cr = calc.getBoundingClientRect();
-    const centroBtn = cr.top + cr.height / 2 - pr.top + pane.scrollTop;          // y do centro do botão dentro do painel
-    btn.style.top = (centroBtn - btn.offsetHeight / 2) + 'px';
-    const centroEt = padT + (pane.clientHeight - padT - padB) / 2;                // etiqueta centrada no painel
-    const topoBtn = centroBtn - btn.offsetHeight / 2 - 12;
-    livreH = 2 * Math.min(centroEt - padT, topoBtn - centroEt);
-  } else {
-    btn.style.top = '';
-    livreH = pane.clientHeight - padT - padB - btn.offsetHeight - 20;
-  }
-  st.style.zoom = Math.min(1, livreH / st.offsetHeight, livreW / st.offsetWidth);
+  st.style.zoom = Math.min(1, box.clientWidth / st.offsetWidth);
 }
 const agendarAjuste = () => requestAnimationFrame(ajustarEtiqueta);
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', agendarAjuste));
 document.getElementById('calc').addEventListener('click', agendarAjuste);
 window.addEventListener('resize', agendarAjuste);
-//#endregion Impressão da etiqueta
+agendarAjuste();
+//#endregion Impressão (relatório)
 
 //#region Tema
 function atualizarTextoTema(){
@@ -1196,7 +1213,8 @@ function calcularLAS() {
       ref("Ref.14300V", o[p + "m14300V"], o[p + "r14300V"], un, dec)) +
     ref(`Ref.${V}V`,  o[p + "m_final"], o[p + "r_final"], un, dec, " - ");
 
-  let out = sep1;
+  const titulo = "MEMÓRIA DE CÁLCULO";
+  let out = sep1 + " ".repeat(Math.floor((W - titulo.length) / 2)) + titulo + "\n" + sep1;
   const painelFechado = !(E === "VOA" || E === "HOA"); // ao ar livre não há painel: dimensões e FCinvo não são exibidos
 
   out += dado("I", "Identificação", v(esc(ID)));
