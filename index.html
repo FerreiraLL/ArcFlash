@@ -198,6 +198,19 @@
     .rel-wrap .result{width:100%; min-width:0;}
     #etq-box{display:flex; justify-content:center; width:100%; min-width:0;}
     #etq-box .safety-sticker{flex:none;}
+
+    /* Tensão abaixo de 208 V (EXBT): etiqueta de ATENÇÃO sem cálculo de energia incidente */
+    .kpi-exbt, .et-aviso{display:none;}
+    #kpis.exbt .kpi-grid, #kpis.exbt > .aviso{display:none;}
+    #kpis.exbt .kpi-exbt{display:block;}
+    .kpi-exbt p{margin:0; font-size:15px; line-height:1.45; color:var(--text);}
+    .kpi-exbt p + p{margin-top:8px; font-weight:600; color:var(--safety);}
+    #tab-relatorio.exbt #out{display:none;}
+    .safety-sticker.exbt .so-calc{display:none;}
+    .safety-sticker.exbt .et-aviso{display:block;}
+    .safety-sticker.exbt .sticker-body{grid-template-rows:auto 1fr; row-gap:10px;}
+    .et-aviso{grid-column:1 / -1; align-self:center; padding:8px 12px; font-size:13.5px; line-height:1.3; color:#222222; background:#fff3e8; border-left:4px solid #f25a00;}
+    .et-aviso b{display:block; margin-top:4px; color:#111111;}
     .btn-print{
       display:inline-flex; align-items:center; gap:8px; cursor:pointer;
       background:var(--panel-raised); color:var(--text); border:1px solid var(--line);
@@ -240,7 +253,7 @@
       body > *:not(#folha){display:none !important;}
       #folha{
         display:flex !important; flex-direction:column; align-items:center;
-        width:210mm; height:296mm; padding:10mm 12mm 0; box-sizing:border-box; overflow:hidden;
+        width:210mm; height:auto; padding:10mm 12mm 0; box-sizing:border-box; overflow:hidden;
         background:#ffffff; color:#111111; break-after:avoid; page-break-after:avoid;
       }
       #folha .folha-cab{
@@ -399,6 +412,10 @@
             <div class="mr"><span>médio <b id="k-las-m">--</b></span><span>reduzido <b id="k-las-r">--</b></span></div>
           </div>
         </div>
+        <div class="kpi kpi-exbt">
+          <p>Os cálculos de energia incidente não são requeridos, pois a tensão de operação é inferior à faixa de referência dos métodos de cálculo.</p>
+          <p>Energia incidente provável abaixo de 1,2 cal/cm² (queimadura de 2º grau).</p>
+        </div>
         <div class="aviso">A ABNT NBR 17227:2025 e o IEEE 1584:2018 orientam que os cálculos sejam realizados com as correntes de arco médias e reduzidas, adotando o maior valor obtido.</div>
       </div>
 
@@ -417,21 +434,21 @@
             <div class="safety-sticker" id="etiqueta">
               <div class="sticker-header">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L1 21H23L12 2ZM12 6L19.5 19H4.5L12 6ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z"/></svg>
-                PERIGO
+                <span id="et-titulo">PERIGO</span>
               </div>
-              <div class="sticker-subhead">RISCO DE CHOQUE E ARCO ELÉTRICO</div>
+              <div class="sticker-subhead" id="et-sub">RISCO DE CHOQUE E ARCO ELÉTRICO</div>
 
               <div class="sticker-body">
                 <div class="sb-col">
                   <h4>Parâmetros</h4>
                   <div class="sb-items">
                   <div class="sb-item sb-full"><div class="lbl">Identificação (ID):</div><div class="val" id="et-id">--</div></div>
-                  <div class="sb-item"><div class="lbl">Energia Incidente (EI):</div><div class="val destaque" id="et-ei">--</div></div>
+                  <div class="sb-item so-calc"><div class="lbl">Energia Incidente (EI):</div><div class="val destaque" id="et-ei">--</div></div>
                   <div class="sb-item"><div class="lbl">Tensão do Sistema (V):</div><div class="val" id="et-v">--</div></div>
-                  <div class="sb-item"><div class="lbl">Distância de Trabalho (D):</div><div class="val" id="et-d">--</div></div>
+                  <div class="sb-item so-calc"><div class="lbl">Distância de Trabalho (D):</div><div class="val" id="et-d">--</div></div>
                   <div class="sb-item"><div class="lbl">Corrente de Curto-Circuito (ICC):</div><div class="val" id="et-icc">--</div></div>
-                  <div class="sb-item"><div class="lbl">Limite de Aprox. Seguro (LAS):</div><div class="val" id="et-las">--</div></div>
-                  <div class="sb-item"><div class="lbl">Corrente de Arco Elétrico (Iarc):</div><div class="val" id="et-iarc">--</div></div>
+                  <div class="sb-item so-calc"><div class="lbl">Limite de Aprox. Seguro (LAS):</div><div class="val" id="et-las">--</div></div>
+                  <div class="sb-item so-calc"><div class="lbl">Corrente de Arco Elétrico (Iarc):</div><div class="val" id="et-iarc">--</div></div>
                   </div>
                 </div>
 
@@ -439,6 +456,7 @@
                   <h4>E.P.I. requerido</h4>
                   <div class="sb-item"><div class="val val-texto" id="et-epi">Texto de recomendação de EPI</div></div>
                 </div>
+                <div class="et-aviso">Os cálculos de energia incidente não são requeridos, pois a tensão de operação é inferior à faixa de referência dos métodos de cálculo.<b>Energia incidente provável abaixo de 1,2 cal/cm² (queimadura de 2º grau).</b></div>
               </div>
 
               <div class="sticker-footer">Ref.: ABNT NBR 17227:2025 / IEEE 1584:2018</div>
@@ -665,7 +683,7 @@ HOA:14300V:  {k1: 2.04049,  k2: 0.177, k3: 1.005092,  k4: 0, k5: 0, k6: 7.859e-1
 <script>
 //#region Impressão (relatório)
 // Folha A4 única: cabeçalho (título + data), etiqueta de 145 x 100 mm e memória de cálculo, montada só no momento de imprimir.
-const A4_ALTURA_MM = 296, MARGEM_SUP_MM = 10, CAB_MM = 6 + 2 + 6, ETQ_MM = 100, MARGEM_INF_MM = 8;
+const A4_ALTURA_MM = 296, MARGEM_SUP_MM = 10, CAB_MM = 6 + 2 + 6, ETQ_MM = 100, MARGEM_INF_MM = 18; // 18 mm embaixo: o iPhone reserva a parte de baixo da folha para o rodapé dele
 function montarFolha(){
   desmontarFolha();
   const folha = document.createElement('div');
@@ -683,6 +701,8 @@ function montarFolha(){
   et.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   folha.appendChild(et);
 
+  if (modoEXBT) { document.body.appendChild(folha); return; } // abaixo de 208 V: só a etiqueta
+
   // Memória: fonte calculada para caber no restante da folha, com 2 linhas em branco abaixo da etiqueta.
   const mem = document.createElement('pre');
   mem.innerHTML = document.getElementById('txt').innerHTML;
@@ -697,11 +717,20 @@ function montarFolha(){
 }
 function desmontarFolha(){ const f = document.getElementById('folha'); if (f) f.remove(); }
 const tituloOriginal = document.title;
+let modoEXBT = false; // true = tensão abaixo de 208 V (etiqueta de ATENÇÃO, sem memória de cálculo)
+function definirEXBT(on){
+  modoEXBT = on;
+  document.getElementById('kpis').classList.toggle('exbt', on);
+  document.getElementById('tab-relatorio').classList.toggle('exbt', on);
+  document.getElementById('etiqueta').classList.toggle('exbt', on);
+  document.getElementById('et-titulo').textContent = on ? 'ATENÇÃO' : 'PERIGO';
+  document.getElementById('et-sub').textContent = on ? 'RISCO DE CHOQUE ELÉTRICO' : 'RISCO DE CHOQUE E ARCO ELÉTRICO';
+}
 function tituloRelatorio(){
   const lim = s => s.replace(/[\\/:*?"<>|\s]+/g, '');
   const id = lim(document.getElementById('et-id').textContent);
   const ei = lim(document.getElementById('et-ei').textContent.split('cal')[0]); // só o número (ex.: 2,4)
-  return `ArcFlash - ${id} - EI ${ei}`;
+  return modoEXBT ? `ArcFlash - ${id} - EXBT` : `ArcFlash - ${id} - EI ${ei}`;
 }
 // O iPhone usa o título da página como nome do PDF, então ele fica definido enquanto a aba Relatório estiver aberta.
 function sincronizarTitulo(){
@@ -841,7 +870,8 @@ document.querySelectorAll('.campos input, .campos select').forEach(el => {
   });
 });
 document.getElementById('calc').addEventListener('click', ()=>{
-  document.querySelectorAll('#kpis [id^="k-"], #etiqueta [id^="et-"]:not(#et-epi)').forEach(e => e.textContent = '--');
+  definirEXBT(false);
+  document.querySelectorAll('#kpis [id^="k-"], #etiqueta [id^="et-"]:not(#et-epi):not(#et-titulo):not(#et-sub)').forEach(e => e.textContent = '--');
 //#endregion Calcular
 
 //#region ValidateNumber
@@ -1158,6 +1188,26 @@ function calcularLAS() {
 //#endregion GetInputs
 
 //#region Alerts
+//Tensão abaixo de 208 V (EXBT): fora da faixa dos métodos de cálculo; gera só a etiqueta de ATENÇÃO, sem memória de cálculo
+  if (V > 0 && V < 208) {
+    if (iccManual ? Ik <= 0 : (S <= 0 || Z <= 0)) {
+      document.getElementById('txt').innerHTML = '<span class="erro">Por favor, informe valores válidos e maiores que zero para a tensão e a corrente de curto-circuito (ou potência e impedância do trafo).</span>';
+      return;
+    }
+    const ICC = calcularICC();
+    const num = (x) => Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 2});
+    definirEXBT(true);
+    document.getElementById('k-tag').textContent = [ID, `${num(V)} V`, `ICC ${fmt(ICC, 1)} kA`, 'EXBT'].filter(Boolean).join(' · ');
+    document.getElementById('et-id').textContent  = ID || '--';
+    document.getElementById('et-v').textContent   = `${num(V)} V`;
+    document.getElementById('et-icc').textContent = `${fmt(ICC, 1)} kA`;
+    document.getElementById('et-epi').innerHTML = '<ul class="epi-lista">' +
+      ['Capacete, Óculos de Proteção e Protetor Auricular', 'Vestimenta de Algodão (vedado uso de material sintético)', 'Luvas Multitato', 'Calçado de Couro']
+        .map(t => `<li>${t}</li>`).join('') + '</ul>';
+    document.getElementById('txt').innerHTML = '';
+    document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1200px)').matches ? 'start' : 'nearest' });
+    return;
+  }
 //Valores Menores que Zero
   if (V <= 0 || G <= 0 || D <= 0 || T <= 0 || (!(E === "VOA" || E === "HOA") && (A <= 0 || L <= 0 || P <= 0)) || (iccManual ? Ik <= 0 : (S <= 0 || Z <= 0))) {
       document.getElementById('txt').innerHTML = '<span class="erro">Por favor, informe valores válidos e maiores que zero para todos os campos.</span>';
@@ -1167,11 +1217,6 @@ function calcularLAS() {
   if (V > 15000) {
       document.getElementById('txt').innerHTML = '<span class="erro">A tensão informada está acima do limite suportado (15.000 V).</span>';
       return;
-  }
-//Valores de Tensão Menores que 208V
-  if (V < 208) {
-    document.getElementById('txt').innerHTML = '<span class="erro">A tensão informada está abaixo do limite suportado (208 V).</span>';
-    return;
   }
 //#endregion Alerts
 
