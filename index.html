@@ -6,19 +6,9 @@
   <title>ARC FLASH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>try{var t=localStorage.getItem('af-tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#141718; --panel:#1d2122; --panel-raised:#252b2c; --panel-hover:#2d3436;
-      --line:#384042; --line-soft:#282f30;
-      --text:#ede9e1; --text-dim:#9da6a3; --text-faint:#6e7775;
-      --safety:#f06a16; --safety-glow:rgba(240,106,22,.18); --safety-soft:rgba(240,106,22,.12);
-      --danger:#e5604f; --ok:#38b26f;
-      --shadow:0 4px 20px rgba(0,0,0,.35); --grid:rgba(240,106,22,.035);
-      --field:#141718; color-scheme:dark;
-    }
-    [data-theme="light"]{
       --bg:#f4f6f9; --panel:#ffffff; --panel-raised:#ebf0f7; --panel-hover:#e1e8f2;
       --line:#cbd5e1; --line-soft:#e2e8f0;
       --text:#0f172a; --text-dim:#334155; --text-faint:#64748b;
@@ -35,7 +25,7 @@
       font-family:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
       line-height:1.5; -webkit-font-smoothing:antialiased;
     }
-    .num,pre,.regraContent,.pill b{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+    pre,.regraContent,.pill b{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
 
     /* Topo */
     .topbar{
@@ -43,7 +33,7 @@
       background:repeating-linear-gradient(135deg,transparent,transparent 10px,var(--grid) 10px,var(--grid) 11px),var(--bg);
     }
     .topbar-in{
-      max-width:1500px; margin:0 auto; padding:12px 32px;
+      max-width:1760px; margin:0 auto; padding:12px 32px;
       display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
     }
     .brand{display:flex; align-items:center; gap:12px;}
@@ -60,19 +50,13 @@
       color:var(--text-dim); border-radius:2px;
     }
     .pill b{color:var(--text); font-weight:600;}
-    .theme-btn{
-      display:inline-flex; align-items:center; gap:7px; cursor:pointer;
-      background:var(--panel); border:1px solid var(--line); color:var(--text);
-      padding:6px 12px; font:600 12px 'IBM Plex Sans',sans-serif; border-radius:3px; box-shadow:var(--shadow);
-      transition:border-color .15s,color .15s,background .15s;
-    }
-    .theme-btn:hover{border-color:var(--safety); color:var(--safety); background:var(--panel-raised);}
-    [data-theme="light"] .icon-sun{display:none;}
-    :root:not([data-theme="light"]) .icon-moon{display:none;}
+    .pill-btn{font-family:inherit; cursor:pointer; transition:border-color .15s,color .15s;}
+    .pill-btn:hover, .pill-btn:hover b{border-color:var(--safety); color:var(--safety);}
+    .pill-btn:focus-visible{outline:2px solid var(--safety); outline-offset:2px;}
 
     /* Estrutura */
-    .wrap{flex:1; display:flex; width:100%; max-width:1500px; margin:0 auto; padding:16px 32px 20px;}
-    .layout{display:grid; grid-template-columns:minmax(380px,520px) minmax(0,1fr); gap:20px; align-items:stretch; flex:1; min-width:0;}
+    .wrap{flex:1; display:flex; width:100%; max-width:1760px; margin:0 auto; padding:16px 32px 20px;}
+    .layout{display:grid; grid-template-columns:minmax(0,520px) minmax(0,1fr) auto; gap:20px; align-items:stretch; flex:1; min-width:0;}
     .painel{background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow);}
     .painel-head{
       display:flex; justify-content:space-between; align-items:baseline; gap:8px;
@@ -116,39 +100,30 @@
     button#calc:focus-visible{outline:2px solid var(--text); outline-offset:2px;}
 
     /* Resultados */
-    .resultados{display:flex; flex-direction:column; gap:14px; min-width:0;}
-    .kpi-head{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
-    .kpi-head h2{margin:0; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--safety); font-weight:700;}
-    .kpi-head span{font:500 12px 'IBM Plex Mono',monospace; color:var(--text-dim); text-align:right;}
-    .kpi-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;}
-    .kpi{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--safety); padding:10px 14px; box-shadow:var(--shadow);}
-    .kpi .rot{font-size:12px; color:var(--text-dim);}
+    .kpi-stack{display:flex; flex-direction:column; gap:12px;}
+    .painelResultados{display:flex; flex-direction:column; min-width:0;}
+    .painelResultados > .painel-body{gap:14px;}
+    .res-erro{width:100%; max-width:145mm; margin:16px auto 0; padding:10px 14px; font-size:13.5px; color:var(--danger); background:rgba(185,28,28,.07); border-top:3px solid var(--danger);}
+    #kpis{display:flex; flex-direction:column; gap:12px; padding-top:16px; width:100%; max-width:145mm; margin:0 auto;} /* mesma largura da etiqueta */
+    #etq-box{margin:auto 0;} /* etiqueta centralizada no espaço livre abaixo dos resultados */
+    .kpi{
+      background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--safety); padding:8px 14px 10px;
+      display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; align-items:end;
+    }
+    .kpi .rot{grid-column:1 / -1; font-size:18px; color:var(--text-dim);}
     .kpi .big{margin:4px 0 0; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;}
     .kpi .big b{font:600 30px/1 'Fraunces',Georgia,serif; color:var(--text); letter-spacing:-.01em;}
     .kpi .big em{font:500 13px 'IBM Plex Mono',monospace; font-style:normal; color:var(--text-dim);}
-    .kpi .mr{margin-top:8px; padding-top:6px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; gap:8px; font:500 11.5px 'IBM Plex Mono',monospace; color:var(--text-dim);}
+    .kpi .mr{display:flex; flex-direction:column; align-items:flex-end; gap:1px; padding-bottom:2px; font:500 11.5px/1.3 'IBM Plex Mono',monospace; color:var(--text-dim); white-space:nowrap;}
     .kpi .mr b{color:var(--text); font-weight:600;}
     .aviso{
-      margin-top:10px; padding:8px 12px; font-size:11px; color:var(--text-dim);
-      border-left:4px solid var(--safety); background:var(--safety-soft);
+      margin:0; padding:8px 12px; font-size:11px; color:var(--text-dim);
+      border-top:3px solid var(--safety); background:var(--safety-soft);
     }
-    .vazio{padding:46px 20px; text-align:center; color:var(--text-faint); font-size:13px; border:1px dashed var(--line); background:var(--panel);}
 
-    .abas{overflow:hidden; flex:1; display:flex; flex-direction:column; min-height:0;}
-    .tab-nav{display:flex; gap:2px; border-bottom:1px solid var(--line); background:var(--panel-raised); padding:0 10px; flex-wrap:wrap; justify-content:center;}
-    .tab-btn{
-      background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer;
-      padding:12px 14px; font:600 12.5px 'IBM Plex Sans',sans-serif; color:var(--text-dim); white-space:nowrap;
-      transition:color .15s,border-color .15s;
-    }
-    .tab-btn:hover{color:var(--text);}
-    .tab-btn.active{color:var(--safety); border-bottom-color:var(--safety);}
-    .tab-btn:focus-visible{outline:2px solid var(--safety); outline-offset:-2px;}
-    .tab-pane{display:none; padding:12px 18px 14px;}
-    .tab-pane.active{display:block; flex:1; min-height:0; overflow:auto;}
     .result{overflow-x:auto; display:flex; justify-content:center;}
     pre{margin:0; width:fit-content; max-width:100%; white-space:pre-wrap; font-size:clamp(10px,1.5vh,12.5px); line-height:1.3; color:var(--text-dim);}
-    #txt .v{color:var(--text); font-weight:600;}
+    #txt .v, #txt .tit{color:var(--text); font-weight:700;}
     #txt .erro{color:var(--danger);}
 
     /* Regras de cálculo */
@@ -166,59 +141,72 @@
       font-size:12px; line-height:1.55; color:var(--text-dim);
       background:var(--safety-soft); border-left:3px solid var(--safety);
     }
-    .rodape{margin-top:28px; text-align:center; font-size:11.5px; color:var(--text-faint);}
 
-    @media (min-width:1101px){
+    /* Computador: 3 colunas na altura da tela, cada uma com rolagem própria */
+    @media (min-width:1280px){
       body{height:100vh; height:100dvh; overflow:hidden;}
       .wrap{min-height:0;}
       .layout{min-height:0; grid-template-rows:minmax(0,1fr);}
       .painelEntrada{min-height:0;}
       .painelEntrada .painel-body{min-height:0; overflow:auto;}
-      .resultados{min-height:0;}
+      .painelResultados{min-height:0;}
+      .painelResultados > .painel-body{min-height:0; overflow:auto;}
+      .painelMemoria{min-height:0;}
+      .painelMemoria .painel-body{min-height:0; overflow:auto;}
+      #kpis.exbt + #etq-box{padding-bottom:80px;} /* abaixo de 208 V: etiqueta cerca de duas linhas (40 px) acima do centro */
+      .painelMemoria pre#txt{min-width:61ch;} /* largura final desde o início: a coluna não muda ao calcular */
+      input,select{padding-top:7px; padding-bottom:7px;}
+      .painelEntrada .painel-body{gap:8px; padding-top:12px; padding-bottom:14px;} .campos, .campos.tres{row-gap:8px;} .grupo > h3{margin-bottom:8px;}
     }
-    @media (max-width:1100px){
+    /* Tablet e celular: dados de entrada, resultados e memória empilhados */
+    @media (max-width:1279px){
       .layout{grid-template-columns:minmax(0,1fr);}
-      .abas{flex:none;} .tab-pane.active{overflow:visible;}
-      .kpi-grid{grid-template-columns:minmax(0,1fr);}
-      .kpi .big b{font-size:34px;}
+      .kpi .big b{font-size:32px;}
     }
     @media (max-width:600px){
       .topbar-in{padding:14px 16px;} .wrap{padding:16px 16px 32px;}
       h1{font-size:19px;} .painel-body{padding:4px 14px 14px;}
       .campos:not(.tres){grid-template-columns:1fr;}
-      .tab-pane{padding:14px 12px;}
-      pre{font-size:clamp(8px,2vw,12px); white-space:pre;}
+      .painelMemoria .painel-body{padding:12px 10px;}
+      .painelMemoria pre#txt{font-size:clamp(8px,2.15vw,12px);}
+      input,select{font-size:16px;} /* abaixo de 16 px o Safari do iPhone dá zoom ao tocar no campo */
+      .btn-pre{display:none;} /* celular: botões "ETIQUETA" e "RELATÓRIO" (o ícone de impressora já indica a ação) */
     }
     @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 
 
-    /* Etiqueta (impressa e colada no painel): sempre clara, independente do tema */
-    /* Relatório: botão de imprimir, etiqueta e memória de cálculo empilhados (mesma ordem do PDF) */
-    .rel-wrap{display:flex; flex-direction:column; align-items:center; gap:16px;}
-    .rel-wrap .result{width:100%; min-width:0;}
+    /* Botões CALCULAR e imprimir */
+    .actions{display:flex; flex-direction:column; gap:10px;}
+    .print-par{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;}
+    .btn-print{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; cursor:pointer;
+      padding:12px 8px; white-space:nowrap; border:1.5px solid var(--safety); background:var(--panel); color:var(--safety);
+      font:700 13px 'IBM Plex Sans',sans-serif; letter-spacing:.3px; line-height:1.55; transition:background .15s;
+    }
+    .btn-print:hover{background:var(--safety-soft);}
+    .btn-print:focus-visible{outline:2px solid var(--safety); outline-offset:2px;}
+    .painelMemoria{display:flex; flex-direction:column; min-width:0;}
+    .painelMemoria .painel-body{padding:14px 18px;}
+    .painelMemoria pre{white-space:pre; font-size:12px;}
     #etq-box{display:flex; justify-content:center; width:100%; min-width:0;}
     #etq-box .safety-sticker{flex:none;}
 
     /* Tensão abaixo de 208 V (EXBT): etiqueta de ATENÇÃO sem cálculo de energia incidente */
     .kpi-exbt, .et-aviso{display:none;}
-    #kpis.exbt .kpi-grid, #kpis.exbt > .aviso{display:none;}
-    #kpis.exbt .kpi-exbt{display:block;}
+    #kpis.exbt .kpi-stack, #kpis.exbt > .aviso{display:none;}
+    .painelMemoria.exbt .kpi-exbt{display:block; contain:inline-size;} /* abaixo de 208 V o aviso fica no lugar da memória */
+    .painelMemoria.exbt .mem-fotos{margin-top:0;}
     .kpi-exbt p{margin:0; font-size:15px; line-height:1.45; color:var(--text);}
-    .kpi-exbt p + p{margin-top:8px; font-weight:600; color:var(--safety);}
-    #tab-relatorio.exbt #out{display:none;}
+    .kpi-exbt p + p{margin-top:8px; font-weight:700; color:var(--text);}
     .safety-sticker.exbt .so-calc{display:none;}
     .safety-sticker.exbt .et-aviso{display:block;}
-    .safety-sticker.exbt .sticker-body{grid-template-rows:auto 1fr; row-gap:10px;}
+    /* ATENÇÃO: coluna esquerda Identificação/Origem, coluna direita Tensão/ICC */
+    .safety-sticker.exbt [data-it="id"]{order:1;} .safety-sticker.exbt [data-it="v"]{order:2;} .safety-sticker.exbt [data-it="o"]{order:3;} .safety-sticker.exbt [data-it="icc"]{order:4;}
+    .safety-sticker.exbt .sticker-body{grid-template-columns:minmax(0,3fr) minmax(0,2fr); grid-template-rows:auto 1fr; row-gap:10px;}
+    .safety-sticker.exbt .sb-items{grid-template-columns:minmax(0,1fr) max-content;} /* coluna de ID/Origem ocupa o espaço livre */
     .et-aviso{grid-column:1 / -1; align-self:center; padding:8px 12px; font-size:13.5px; line-height:1.3; color:#222222; background:#fff3e8; border-left:4px solid #f25a00;}
     .et-aviso b{display:block; margin-top:4px; color:#111111;}
-    .btn-print{
-      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
-      background:var(--panel-raised); color:var(--text); border:1px solid var(--line);
-      padding:8px 16px; font:600 12.5px 'IBM Plex Sans',sans-serif; line-height:1.55;
-      transition:border-color .15s,color .15s;
-    }
-    .btn-print:hover{border-color:var(--safety); color:var(--safety);}
-    .btn-print:focus-visible{outline:2px solid var(--safety); outline-offset:2px;}
+    /* Etiqueta (impressa e colada no painel) */
     .safety-sticker{
       box-sizing:border-box; width:145mm; height:100mm; display:flex; flex-direction:column;
       background:#ffffff; color:#111111; border:3px solid #111111; overflow:hidden;
@@ -235,15 +223,58 @@
     .sb-col h4{margin:0 0 5px; padding-bottom:3px; font-size:12px; text-transform:uppercase; color:#111111; border-bottom:1.5px solid #111111;}
     .sb-items{flex:1; display:grid; grid-template-columns:max-content max-content; column-gap:10px; row-gap:12px; align-content:start; align-items:start;}
     .epi-lista{margin:0; padding-left:15px; font-size:10px; line-height:1.1;} .epi-lista li{margin:0 0 .5px;} .epi-nota{margin:4px 0 0; font-size:10px; line-height:1.1;}
-    .sb-full{grid-column:1 / -1; contain:inline-size; min-width:0;}
     .sb-col-dir{border-left:1.5px solid #dddddd; padding-left:5px;}
     .sb-item{margin:0; line-height:1.2;}
     .sb-item .lbl{font-size:12px; color:#555555; white-space:nowrap;}
     .sb-item .val{font:700 18px 'IBM Plex Mono',monospace; line-height:1.1; color:#111111; overflow-wrap:anywhere;}
     .sb-item .val.destaque{font-size:24px; color:#e65100;}
+    .sb-item .val.destaque-id{font-size:24px;} /* Identificação com o mesmo tamanho da EI: os dois destaques da etiqueta */
+    .sb-item[data-it="id"], .sb-item[data-it="o"]{contain:inline-size; min-width:0;} /* textos longos quebram linha em vez de alargar a etiqueta */
     .sb-item .val.val-texto{font:500 12px 'IBM Plex Sans',sans-serif; color:#333333;}
     .sticker-footer{padding:7px 12px; font-size:10px; color:#444444; background:#f4f4f4; border-top:2px solid #111111; text-align:center;}
     #folha{display:none;}
+
+    /* Anexar imagens */
+    .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; padding:0; margin:-1px;}
+    .dropzone{
+      display:flex; align-items:center; justify-content:center; gap:12px; margin:0; cursor:pointer;
+      padding:10px 14px; border:1.5px dashed var(--line); border-radius:3px; background:var(--bg);
+      transition:border-color .15s, background .15s;
+    }
+    .dropzone:hover, .dropzone.arrastando{border-color:var(--safety); background:var(--safety-soft);}
+    .dropzone:focus-within{border-color:var(--safety); box-shadow:0 0 0 3px var(--safety-glow);}
+    .dz-icone{flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:var(--safety-soft); color:var(--safety);}
+    .dz-textos{display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.35; text-align:center;}
+    .dz-titulo{font-size:13.5px; font-weight:700; color:var(--text);}
+    .dz-dica{font-size:11.5px; color:var(--text-faint);}
+    .dz-cont{font-size:11.5px; font-weight:600; color:var(--safety);}
+    .dz-cont:empty{display:none;}
+    @media (hover:none){ .dz-dica{display:none;} } /* celular: não há arrastar e soltar */
+    .painelMemoria .painel-body > *, .painelResultados .painel-body > *{flex-shrink:0;} /* conteúdo maior que a coluna rola, em vez de ser espremido */
+    .mem-fotos{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; margin-top:16px; contain:inline-size;} /* 2 por linha; não alarga a coluna */
+    .mem-fotos:empty{display:none;}
+    .mem-foto{position:relative;}
+    .mem-foto img{display:block; width:100%; height:auto; border:1px solid var(--line);}
+    .mem-foto button{
+      position:absolute; top:6px; right:6px; width:26px; height:26px; padding:0; border-radius:50%; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:rgba(255,255,255,.92); color:var(--text);
+      font:600 16px/1 'IBM Plex Sans',sans-serif; box-shadow:0 2px 8px rgba(15,23,42,.2);
+    }
+    .mem-foto button:hover{border-color:var(--danger); color:var(--danger);}
+
+    /* Pop-up das regras de cálculo */
+    #dlg-regras{
+      width:min(980px, calc(100vw - 32px)); max-height:calc(100dvh - 48px); padding:0;
+      border:1px solid var(--line); border-top:3px solid var(--safety); background:var(--panel); color:var(--text);
+      box-shadow:0 20px 60px rgba(15,23,42,.35); overflow:hidden;
+    }
+    #dlg-regras[open]{display:flex; flex-direction:column;}
+    #dlg-regras::backdrop{background:rgba(15,23,42,.45);}
+    .dlg-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--panel-raised);}
+    .dlg-head h2{margin:0; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--text);}
+    .dlg-fechar{display:flex; align-items:center; justify-content:center; width:32px; height:32px; cursor:pointer; background:none; border:1px solid var(--line); color:var(--text-dim);}
+    .dlg-fechar:hover{border-color:var(--safety); color:var(--safety);}
+    .dlg-body{padding:16px 18px; overflow:auto; min-height:0;}
 
     /* Folha A4 do PDF: cabeçalho + etiqueta + memória de cálculo, sempre em uma única página */
     @media print{
@@ -251,11 +282,9 @@
       :root{color-scheme:light !important;}
       html,body{height:auto !important; min-height:0 !important; overflow:visible !important; background:#ffffff !important; display:block !important; margin:0 !important; padding:0 !important;}
       body > *:not(#folha){display:none !important;}
-      #folha{
-        display:flex !important; flex-direction:column; align-items:center;
-        width:210mm; height:auto; padding:10mm 12mm 0; box-sizing:border-box; overflow:hidden;
-        background:#ffffff; color:#111111; break-after:avoid; page-break-after:avoid;
-      }
+      #folha{display:block !important; background:#ffffff; color:#111111;}
+      #folha .folha-pag{display:flex; flex-direction:column; align-items:center; width:210mm; padding:10mm 12mm 0; box-sizing:border-box;}
+      #folha .folha-pag + .folha-pag{break-before:page; page-break-before:always;}
       #folha .folha-cab{
         align-self:stretch; display:flex; justify-content:space-between; align-items:baseline; gap:8mm;
         padding-bottom:2mm; margin-bottom:6mm; border-bottom:.4mm solid #111111;
@@ -264,10 +293,18 @@
       #folha .folha-cab span:last-child{font:500 10pt 'IBM Plex Mono',monospace; white-space:nowrap;}
       #folha .safety-sticker{zoom:1 !important; flex:none; box-shadow:none; margin:0; break-inside:avoid;}
       #folha pre{
-        margin:0; width:auto; max-width:none; white-space:pre; color:#333333; line-height:1.25;
+        margin:0; width:auto; max-width:none; white-space:pre; color:#333333; line-height:1.3; font-size:3.4mm;
         font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
       }
-      #folha pre .v{color:#111111; font-weight:600;}
+      #folha pre .v, #folha pre .tit{color:#111111; font-weight:600;}
+      #folha pre .tit{font-weight:700;}
+      #folha .folha-pag-foto{height:270mm;} /* um pouco menor que o A4: sobra espaço para o rodapé que o iPhone acrescenta */
+      #folha .folha-foto-area{flex:1; min-height:0; align-self:stretch; display:flex; align-items:center; justify-content:center;}
+      #folha .folha-foto{display:block; max-width:186mm; max-height:100%; width:auto; height:auto; object-fit:contain;}
+      /* Só a etiqueta: ocupa a página inteira de 145 x 100 mm */
+      /* Só a etiqueta: página 145 x 100 mm com borda branca de 1 mm (etiqueta reduzida a 98 %: 142,1 x 98 mm, centralizada) */
+      #folha.so-etiqueta{width:145mm; height:100mm; overflow:hidden; display:flex !important; align-items:center; justify-content:center;}
+      #folha.so-etiqueta .safety-sticker{flex:none; width:145mm; height:100mm; transform:scale(.98);}
     }
   </style>
 </head>
@@ -284,13 +321,8 @@
     </div>
   </div>
   <div class="topbar-right">
-    <div class="pill">Norma: <b>ABNT NBR 17227:2025</b></div>
-    <div class="pill">Base: <b>IEEE 1584:2018</b></div>
-    <button class="theme-btn" id="theme-btn" type="button" title="Alternar entre tema claro e escuro">
-      <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <span id="theme-btn-text">Tema claro</span>
-    </button>
+    <div class="pill">Ref.: <b>ABNT NBR 17227:2025 / IEEE 1584:2018</b></div>
+    <button class="pill pill-btn" id="btn-regras" type="button" aria-haspopup="dialog"><b>Regras de Cálculo</b></button>
   </div>
  </div>
 </div>
@@ -307,8 +339,12 @@
           <h3>1 · Identificação</h3>
           <div class="campos">
             <div class="full">
-              <label for="I">Identificação (ID)</label>
-              <input id="I" type="text" value="CDC XX" placeholder="CDC XX"/>
+              <label for="I">Identificação <i>(I)</i></label>
+              <input id="I" type="text" value="" placeholder="QDGBT-XX"/>
+            </div>
+            <div class="full">
+              <label for="O">Origem <i>(O)</i></label>
+              <input id="O" type="text" value="" placeholder="TF-XX"/>
             </div>
           </div>
         </div>
@@ -382,55 +418,67 @@
           </div>
         </div>
 
+        <div class="grupo">
+          <h3>4 · Anexar Imagens</h3>
+          <label class="dropzone" id="dropzone" for="fotos">
+            <input id="fotos" class="vh" type="file" accept="image/*" multiple/>
+            <span class="dz-icone" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+            </span>
+            <span class="dz-textos">
+              <span class="dz-titulo">Adicionar imagens</span>
+              <span class="dz-dica">Clique ou arraste as imagens aqui</span>
+              <span class="dz-cont" id="fotos-cont"></span>
+            </span>
+          </label>
+        </div>
+
         <div class="actions">
           <button id="calc" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z"/></svg>
             CALCULAR
           </button>
+          <div class="print-par">
+            <button class="btn-print" id="btn-print-etq" type="button" title="PDF de uma página com 145 x 100 mm, para impressora de etiquetas">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span><span class="btn-pre">IMPRIMIR </span>ETIQUETA</span>
+            </button>
+            <button class="btn-print" id="btn-print-rel" type="button" title="PDF em A4: etiqueta, memória de cálculo e imagens">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span><span class="btn-pre">IMPRIMIR </span>RELATÓRIO</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="resultados">
-
+    <!-- #region RESULTADOS -->
+    <section class="painel painelResultados">
+      <div class="painel-head"><h2>Resultados</h2></div>
+      <div class="painel-body">
+      <div class="res-erro" id="res-erro" role="alert" hidden></div>
       <div id="kpis">
-        <div class="kpi-head"><h2>Resultados</h2><span id="k-tag">--</span></div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="rot">(IARC) Corrente de arco</div>
-            <div class="big"><b id="k-iarc-val">--</b><em>kA</em></div>
-            <div class="mr"><span>média <b id="k-iarc-m">--</b></span><span>reduzida <b id="k-iarc-r">--</b></span></div>
-          </div>
+        <div class="aviso">A ABNT NBR 17227:2025 e o IEEE 1584:2018 orientam que os cálculos sejam realizados com as correntes de arco médias e reduzidas, adotando o maior valor obtido.</div>
+        <div class="kpi-stack">
           <div class="kpi">
             <div class="rot">(EI) Energia incidente</div>
             <div class="big"><b id="k-ei-val">--</b><em>cal/cm²</em></div>
-            <div class="mr"><span>média <b id="k-ei-m">--</b></span><span>reduzida <b id="k-ei-r">--</b></span></div>
+            <div class="mr"><span>média <b id="k-ei-m">--</b> cal/cm²</span><span>reduzida <b id="k-ei-r">--</b> cal/cm²</span></div>
+          </div>
+          <div class="kpi">
+            <div class="rot">(IARC) Corrente de arco</div>
+            <div class="big"><b id="k-iarc-val">--</b><em>kA</em></div>
+            <div class="mr"><span>média <b id="k-iarc-m">--</b> kA</span><span>reduzida <b id="k-iarc-r">--</b> kA</span></div>
           </div>
           <div class="kpi">
             <div class="rot">(LAS) Limite de aproximação seguro</div>
             <div class="big"><b id="k-las-val">--</b><em>mm</em></div>
-            <div class="mr"><span>médio <b id="k-las-m">--</b></span><span>reduzido <b id="k-las-r">--</b></span></div>
+            <div class="mr"><span>médio <b id="k-las-m">--</b> mm</span><span>reduzido <b id="k-las-r">--</b> mm</span></div>
           </div>
         </div>
-        <div class="kpi kpi-exbt">
-          <p>Os cálculos de energia incidente não são requeridos, a tensão de operação é inferior à faixa de referência dos métodos de cálculo, com baixa probabilidade de sustentação de arco elétrico.</p>
-          <p>Energia incidente provável abaixo de 1,2 cal/cm² (queimadura de 2º grau).</p>
-        </div>
-        <div class="aviso">A ABNT NBR 17227:2025 e o IEEE 1584:2018 orientam que os cálculos sejam realizados com as correntes de arco médias e reduzidas, adotando o maior valor obtido.</div>
       </div>
 
-      <div class="painel abas">
-        <div class="tab-nav" role="tablist" aria-label="Detalhamento">
-          <button class="tab-btn active" role="tab" id="tb-relatorio" aria-controls="tab-relatorio" aria-selected="true" type="button">Relatório</button>
-          <button class="tab-btn" role="tab" id="tb-regras" aria-controls="tab-regras" aria-selected="false" tabindex="-1" type="button">Regras de Cálculo</button>
-        </div>
-        <div class="tab-pane active" role="tabpanel" id="tab-relatorio" aria-labelledby="tb-relatorio">
-          <div class="rel-wrap">
-            <button class="btn-print" id="btn-print" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-              Imprimir / Salvar PDF
-            </button>
-            <div id="etq-box">
+          <div id="etq-box">
             <div class="safety-sticker" id="etiqueta">
               <div class="sticker-header">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L1 21H23L12 2ZM12 6L19.5 19H4.5L12 6ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z"/></svg>
@@ -442,11 +490,12 @@
                 <div class="sb-col">
                   <h4>Parâmetros</h4>
                   <div class="sb-items">
-                  <div class="sb-item sb-full"><div class="lbl">Identificação (ID):</div><div class="val" id="et-id">--</div></div>
+                  <div class="sb-item" data-it="id"><div class="lbl">Identificação (I):</div><div class="val destaque-id" id="et-id">--</div></div>
                   <div class="sb-item so-calc"><div class="lbl">Energia Incidente (EI):</div><div class="val destaque" id="et-ei">--</div></div>
-                  <div class="sb-item"><div class="lbl">Tensão do Sistema (V):</div><div class="val" id="et-v">--</div></div>
+                  <div class="sb-item" data-it="o"><div class="lbl">Origem (O):</div><div class="val" id="et-o">--</div></div>
+                  <div class="sb-item" data-it="v"><div class="lbl">Tensão do Sistema (V):</div><div class="val" id="et-v">--</div></div>
                   <div class="sb-item so-calc"><div class="lbl">Distância de Trabalho (D):</div><div class="val" id="et-d">--</div></div>
-                  <div class="sb-item"><div class="lbl">Corrente de Curto-Circuito (ICC):</div><div class="val" id="et-icc">--</div></div>
+                  <div class="sb-item" data-it="icc"><div class="lbl">Corrente de Curto-Circuito (ICC):</div><div class="val" id="et-icc">--</div></div>
                   <div class="sb-item so-calc"><div class="lbl">Limite de Aprox. Seguro (LAS):</div><div class="val" id="et-las">--</div></div>
                   <div class="sb-item so-calc"><div class="lbl">Corrente de Arco Elétrico (Iarc):</div><div class="val" id="et-iarc">--</div></div>
                   </div>
@@ -456,20 +505,42 @@
                   <h4>E.P.I. requerido</h4>
                   <div class="sb-item"><div class="val val-texto" id="et-epi">Texto de recomendação de EPI</div></div>
                 </div>
-                <div class="et-aviso">Os cálculos de energia incidente não são requeridos, a tensão de operação é inferior à faixa de referência dos métodos de cálculo, com baixa probabilidade de sustentação de arco elétrico.<b>Energia incidente provável abaixo de 1,2 cal/cm² (queimadura de 2º grau).</b></div>
+                <div class="et-aviso" id="aviso-etq"></div>
               </div>
 
               <div class="sticker-footer">Ref.: ABNT NBR 17227:2025 / IEEE 1584:2018</div>
             </div>
 
-            </div>
-            <div class="result" id="out">
-              <pre id="txt">Preencha os dados de entrada e clique em CALCULAR.</pre>
-            </div>
           </div>
+      </div>
+    </section>
+    <!-- #endregion RESULTADOS -->
+
+    <!-- #region MEMÓRIA DE CÁLCULO -->
+    <section class="painel painelMemoria">
+      <div class="painel-head"><h2>Memória de cálculo</h2></div>
+      <div class="painel-body">
+        <div class="kpi kpi-exbt" id="mem-exbt"></div>
+        <div class="result" id="out">
+          <pre id="txt">Preencha os dados de entrada e clique em CALCULAR.</pre>
         </div>
-        <div class="tab-pane" role="tabpanel" id="tab-regras" aria-labelledby="tb-regras">
-      <!-- REGRAS DE CÁLCULO -->
+        <div class="mem-fotos" id="mem-fotos"></div>
+      </div>
+    </section>
+    <!-- #endregion MEMÓRIA DE CÁLCULO -->
+  </div>
+
+</div>
+
+<!-- #region REGRAS DE CÁLCULO (pop-up) -->
+<dialog id="dlg-regras" aria-labelledby="dlg-regras-tit">
+  <div class="dlg-head">
+    <h2 id="dlg-regras-tit">Regras de Cálculo</h2>
+    <button class="dlg-fechar" id="dlg-fechar" type="button" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
       <div class="regras-lista">
         
         <details class="regraItem">
@@ -670,58 +741,81 @@ HOA:14300V:  {k1: 2.04049,  k2: 0.177, k3: 1.005092,  k4: 0, k5: 0, k6: 7.859e-1
       </div>
 
 
-        </div>
-
-      </div>
-
-    </section>
   </div>
-
-</div>
+</dialog>
+<!-- #endregion REGRAS DE CÁLCULO -->
 <!-- #endregion DADOS DE ENTRADA -->
 
 <script>
 //#region Impressão (relatório)
-// Folha A4 única: cabeçalho (título + data), etiqueta de 145 x 100 mm e memória de cálculo, montada só no momento de imprimir.
-const A4_ALTURA_MM = 296, MARGEM_SUP_MM = 10, CAB_MM = 6 + 2 + 6, ETQ_MM = 100, MARGEM_INF_MM = 18; // 18 mm embaixo: o iPhone reserva a parte de baixo da folha para o rodapé dele
+// Impressão: folha 1 com a etiqueta (145 x 100 mm) e folha 2 com a memória de cálculo, montadas só no momento de imprimir.
+// Dois modos: 'etiqueta' (uma página de 145 x 100 mm, sem margem) e 'relatorio' (A4: etiqueta, memória e imagens).
+let modoImpressao = 'relatorio';
 function montarFolha(){
   desmontarFolha();
   const folha = document.createElement('div');
   folha.id = 'folha';
+  if (modoImpressao === 'etiqueta') {
+    folha.className = 'so-etiqueta';
+    const et = document.getElementById('etiqueta').cloneNode(true);
+    et.removeAttribute('id'); et.style.zoom = '';
+    et.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    folha.appendChild(et);
+    const st = document.createElement('style'); st.id = 'pagina-etiqueta';
+    st.textContent = '@page{size:145mm 100mm; margin:0;}';   // a página passa a ter o tamanho exato da etiqueta
+    document.head.appendChild(st);
+    document.body.appendChild(folha);
+    return;
+  }
+  const data = new Date().toLocaleDateString('pt-BR'); // só a data, sem hora
+  // Cada página A4 tem o mesmo cabeçalho (título do arquivo + data). Páginas futuras: fotos do painel.
+  function novaPagina(){
+    const pg = document.createElement('div'); pg.className = 'folha-pag';
+    const cab = document.createElement('div'); cab.className = 'folha-cab';
+    const tit = document.createElement('span'); tit.textContent = tituloImpressao();
+    const dt  = document.createElement('span'); dt.textContent  = data;
+    cab.append(tit, dt); pg.appendChild(cab); folha.appendChild(pg);
+    return pg;
+  }
 
-  const cab = document.createElement('div');
-  cab.className = 'folha-cab';
-  const tit = document.createElement('span'); tit.textContent = tituloRelatorio();
-  const dt  = document.createElement('span'); dt.textContent  = new Date().toLocaleDateString('pt-BR'); // só a data, sem hora
-  cab.append(tit, dt);
-  folha.appendChild(cab);
-
+  // Folha 1: etiqueta 145 x 100 mm e, abaixo dela, a memória de cálculo (abaixo de 208 V não há memória)
   const et = document.getElementById('etiqueta').cloneNode(true);
   et.removeAttribute('id'); et.style.zoom = '';
   et.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  folha.appendChild(et);
+  const pg1 = novaPagina(); pg1.appendChild(et);
+  if (!modoEXBT) {
+    // fonte calculada para a memória caber no restante da folha, com 2 linhas em branco abaixo da etiqueta
+    const mem = document.createElement('pre');
+    mem.innerHTML = document.getElementById('txt').innerHTML;
+    const linhas = mem.textContent.replace(/\n$/, '').split('\n').length + 2;
+    const livre  = 296 - 10 - 14 - 100 - 18;   // A4 - margem sup. - cabeçalho - etiqueta - reserva p/ rodapé do iPhone [mm]
+    const fonte  = Math.min(3.4, livre / (linhas * 1.25));
+    mem.style.fontSize = fonte.toFixed(2) + 'mm'; mem.style.lineHeight = '1.25';
+    mem.style.marginTop = (2 * 1.25 * fonte).toFixed(2) + 'mm';
+    pg1.appendChild(mem);
+  }
 
-  if (modoEXBT) { document.body.appendChild(folha); return; } // abaixo de 208 V: só a etiqueta
-
-  // Memória: fonte calculada para caber no restante da folha, com 2 linhas em branco abaixo da etiqueta.
-  const mem = document.createElement('pre');
-  mem.innerHTML = document.getElementById('txt').innerHTML;
-  const linhas = mem.textContent.replace(/\n$/, '').split('\n').length + 2; // +2 = espaçamento acima da memória
-  const livre  = A4_ALTURA_MM - MARGEM_SUP_MM - CAB_MM - ETQ_MM - MARGEM_INF_MM;
-  const fonte  = Math.min(3.4, livre / (linhas * 1.25));                     // em mm (3,4 mm ≈ 9,6 pt)
-  mem.style.fontSize  = fonte.toFixed(2) + 'mm';
-  mem.style.marginTop = (2 * 1.25 * fonte).toFixed(2) + 'mm';
-  folha.appendChild(mem);
+  // Folhas 3 em diante: uma imagem anexada por folha (A4 em pé), centralizada na área abaixo do cabeçalho
+  fotos.forEach(f => {
+    const pg = novaPagina(); pg.classList.add('folha-pag-foto');
+    const area = document.createElement('div'); area.className = 'folha-foto-area';
+    const img = document.createElement('img');
+    img.className = 'folha-foto'; img.src = f.url; img.alt = f.nome;
+    area.appendChild(img); pg.appendChild(area);
+  });
 
   document.body.appendChild(folha);
 }
-function desmontarFolha(){ const f = document.getElementById('folha'); if (f) f.remove(); }
+function desmontarFolha(){
+  const f = document.getElementById('folha'); if (f) f.remove();
+  const st = document.getElementById('pagina-etiqueta'); if (st) st.remove();
+}
 const tituloOriginal = document.title;
 let modoEXBT = false; // true = tensão abaixo de 208 V (etiqueta de ATENÇÃO, sem memória de cálculo)
 function definirEXBT(on){
   modoEXBT = on;
   document.getElementById('kpis').classList.toggle('exbt', on);
-  document.getElementById('tab-relatorio').classList.toggle('exbt', on);
+  document.querySelector('.painelMemoria').classList.toggle('exbt', on);
   document.getElementById('etiqueta').classList.toggle('exbt', on);
   document.getElementById('et-titulo').textContent = on ? 'ATENÇÃO' : 'PERIGO';
   document.getElementById('et-sub').textContent = on ? 'RISCO DE CHOQUE ELÉTRICO' : 'RISCO DE CHOQUE E ARCO ELÉTRICO';
@@ -730,19 +824,23 @@ function tituloRelatorio(){
   const lim = s => s.replace(/[\\/:*?"<>|\s]+/g, '');
   const id = lim(document.getElementById('et-id').textContent);
   const ei = lim(document.getElementById('et-ei').textContent.split('cal')[0]); // só o número (ex.: 2,4)
-  return modoEXBT ? `ArcFlash - ${id} - EXBT` : `ArcFlash - ${id} - EI ${ei}`;
+  return modoEXBT ? `ArcFlash - ${id} - EXBT` : `ArcFlash - ${id} - EI ${ei}`; // sem identificação: "ArcFlash - -- - EI 2,4"
 }
-// O iPhone usa o título da página como nome do PDF, então ele fica definido enquanto a aba Relatório estiver aberta.
+// O iPhone usa o título da página como nome do PDF, então ele fica definido assim que há um resultado calculado.
 function sincronizarTitulo(){
-  document.title = document.getElementById('tab-relatorio').classList.contains('active') ? tituloRelatorio() : tituloOriginal;
+  const calculado = modoEXBT || document.getElementById('et-ei').textContent !== '--';
+  document.title = calculado ? tituloRelatorio() : tituloOriginal;
 }
-document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => requestAnimationFrame(sincronizarTitulo)));
 document.getElementById('calc').addEventListener('click', () => requestAnimationFrame(sincronizarTitulo));
-function prepararImpressao(){ sincronizarTitulo(); montarFolha(); }
-function encerrarImpressao(){ desmontarFolha(); }
+// Nome do PDF: "Etiqueta - ArcFlash - …" ou "Relatório - ArcFlash - …" (o iPhone usa o título da página como nome do arquivo)
+function tituloImpressao(){ return (modoImpressao === 'etiqueta' ? 'Etiqueta - ' : 'Relatório - ') + tituloRelatorio(); }
+function prepararImpressao(){ sincronizarTitulo(); document.title = tituloImpressao(); montarFolha(); }
+function encerrarImpressao(){ desmontarFolha(); modoImpressao = 'relatorio'; } // Ctrl+P sem botão = relatório
 window.addEventListener('beforeprint', prepararImpressao);
 window.addEventListener('afterprint', encerrarImpressao);
-document.getElementById('btn-print').addEventListener('click', () => { prepararImpressao(); window.print(); });
+function imprimir(modo){ modoImpressao = modo; prepararImpressao(); window.print(); }
+document.getElementById('btn-print-etq').addEventListener('click', () => imprimir('etiqueta'));
+document.getElementById('btn-print-rel').addEventListener('click', () => imprimir('relatorio'));
 
 // Na tela, reduz a prévia da etiqueta só o necessário para caber na largura (na impressão o tamanho é sempre 100%).
 function ajustarEtiqueta(){
@@ -752,50 +850,73 @@ function ajustarEtiqueta(){
   st.style.zoom = Math.min(1, box.clientWidth / st.offsetWidth);
 }
 const agendarAjuste = () => requestAnimationFrame(ajustarEtiqueta);
-document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', agendarAjuste));
 document.getElementById('calc').addEventListener('click', agendarAjuste);
 window.addEventListener('resize', agendarAjuste);
 agendarAjuste();
 //#endregion Impressão (relatório)
 
-//#region Tema
-function atualizarTextoTema(){
-  const claro = document.documentElement.getAttribute('data-theme') === 'light';
-  document.getElementById('theme-btn-text').textContent = claro ? 'Tema escuro' : 'Tema claro';
-}
-function alternarTema(){
-  const claro = document.documentElement.getAttribute('data-theme') === 'light';
-  const novo = claro ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', novo);
-  try { localStorage.setItem('af-tema', novo); } catch (e) {}
-  atualizarTextoTema();
-}
-document.getElementById('theme-btn').addEventListener('click', alternarTema);
-atualizarTextoTema();
-//#endregion Tema
-
-//#region Abas
-(function(){
-  const btns = Array.from(document.querySelectorAll('.tab-btn'));
-  function abrir(btn){
-    btns.forEach(b => {
-      const on = b === btn;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', on);
-      b.tabIndex = on ? 0 : -1;
-      document.getElementById(b.getAttribute('aria-controls')).classList.toggle('active', on);
-    });
-  }
-  btns.forEach((b, i) => {
-    b.addEventListener('click', () => abrir(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const nb = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
-      abrir(nb); nb.focus();
-    });
+//#region Anexar imagens
+// As imagens ficam só na memória do navegador (não são enviadas a lugar nenhum); somem ao recarregar a página.
+// Sem o atributo "capture", o iPhone mostra o menu Fototeca / Tirar Foto / Escolher Arquivo.
+const fotos = []; // { url, nome }
+function desenharFotos(){
+  const mem = document.getElementById('mem-fotos');
+  mem.innerHTML = '';
+  fotos.forEach((f, i) => {
+    const fig = document.createElement('div'); fig.className = 'mem-foto';
+    const im = document.createElement('img'); im.src = f.url; im.alt = f.nome;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Remover imagem'; x.setAttribute('aria-label', 'Remover ' + f.nome);
+    x.addEventListener('click', () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); desenharFotos(); });
+    fig.append(im, x); mem.appendChild(fig);
   });
+  const n = fotos.length;
+  document.getElementById('fotos-cont').textContent = n ? `${n} ${n === 1 ? 'imagem anexada' : 'imagens anexadas'}` : '';
+}
+// Reduz cada imagem para no máximo 2000 px no lado maior (JPEG 88 %): continua nítida numa folha A4
+// e fica 5 a 10 vezes mais leve que a foto original do celular. Se a redução falhar, usa o arquivo original.
+const FOTO_MAX_PX = 2000;
+async function reduzirFoto(arquivo){
+  const original = URL.createObjectURL(arquivo);
+  try {
+    const img = new Image(); img.src = original; await img.decode();       // o navegador já aplica a rotação (EXIF) da foto
+    const esc = Math.min(1, FOTO_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
+    if (esc === 1 && arquivo.size < 1.5e6) return original;                  // já é pequena: mantém como está
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * esc); cv.height = Math.round(img.naturalHeight * esc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.88));
+    if (!blob) return original;
+    URL.revokeObjectURL(original);
+    return URL.createObjectURL(blob);
+  } catch (e) { return original; }
+}
+async function adicionarFotos(arquivos){
+  const lista = Array.from(arquivos).filter(a => a.type.startsWith('image/'));
+  const urls = await Promise.all(lista.map(reduzirFoto));                     // mantém a ordem em que foram escolhidas
+  urls.forEach((url, i) => fotos.push({ url, nome: lista[i].name }));
+  desenharFotos();
+}
+(function(){
+  const inp = document.getElementById('fotos'), dz = document.getElementById('dropzone');
+  inp.addEventListener('change', () => { adicionarFotos(inp.files); inp.value = ''; }); // limpa para poder escolher o mesmo arquivo de novo
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('arrastando'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('arrastando'); }));
+  dz.addEventListener('drop', e => adicionarFotos(e.dataTransfer.files));
+  window.addEventListener('dragover', e => e.preventDefault()); // soltar fora da área não abre a imagem no navegador
+  window.addEventListener('drop', e => e.preventDefault());
 })();
-//#endregion Abas
+//#endregion Anexar imagens
+
+//#region Pop-up das regras de cálculo
+(function(){
+  const dlg = document.getElementById('dlg-regras');
+  document.getElementById('btn-regras').addEventListener('click', () => dlg.showModal());
+  document.getElementById('dlg-fechar').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // clique fora do balão fecha
+})();
+//#endregion Pop-up das regras de cálculo
+
+
 
 //#region Dimensões do Painel (VOA/HOA)
 // Ao ar livre (VOA/HOA) o FCinvo vale 1 e as dimensões do painel não entram no cálculo: os campos ficam em branco e desabilitados.
@@ -861,6 +982,28 @@ atualizarICC();
 //#endregion Campo ICC
 
 //#region Calcular
+// Aviso para tensões abaixo de 208 V (EXBT): mesmo texto na etiqueta e no cartão da memória
+const AVISO_EXBT = [
+  'Os cálculos de energia incidente não são requeridos, a tensão de operação é inferior à faixa de referência dos métodos de cálculo, com baixa probabilidade de sustentação de arco elétrico.',
+  'Energia incidente provável abaixo de 1,2 cal/cm² (queimadura de 2º grau).'
+];
+document.getElementById('aviso-etq').innerHTML = `${AVISO_EXBT[0]}<b>${AVISO_EXBT[1]}</b>`;
+document.getElementById('mem-exbt').innerHTML = AVISO_EXBT.map(t => `<p>${t}</p>`).join('');
+// Mensagens de erro: aparecem no cartão de Resultados e no lugar da memória de cálculo
+function mostrarErro(msg){
+  document.getElementById('txt').innerHTML = `<span class="erro">${msg}</span>`;
+  const el = document.getElementById('res-erro'); el.textContent = msg; el.hidden = false;
+}
+function limparErro(){ document.getElementById('res-erro').hidden = true; }
+// Identificação da etiqueta: 24 px (mesmo tamanho da EI) ou 18 px na etiqueta de ATENÇÃO; se não couber em uma linha, reduz até 14 px.
+function ajustarFonteID(){
+  const el = document.getElementById('et-id'), et = document.getElementById('etiqueta');
+  const zoom = et.style.zoom; et.style.zoom = 1;
+  let f = modoEXBT ? 18 : 24; el.style.fontSize = f + 'px';
+  const linha = () => el.scrollHeight <= f * 1.1 * 1.3;
+  while (!linha() && f > 14) { f--; el.style.fontSize = f + 'px'; }
+  et.style.zoom = zoom;
+}
 document.querySelectorAll('.campos input, .campos select').forEach(el => {
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -871,6 +1014,7 @@ document.querySelectorAll('.campos input, .campos select').forEach(el => {
 });
 document.getElementById('calc').addEventListener('click', ()=>{
   definirEXBT(false);
+  limparErro();
   document.querySelectorAll('#kpis [id^="k-"], #etiqueta [id^="et-"]:not(#et-epi):not(#et-titulo):not(#et-sub)').forEach(e => e.textContent = '--');
 //#endregion Calcular
 
@@ -884,6 +1028,8 @@ function fmt(x,dec=2){
   if(!isFinite(x)) return '-';
   return Number(x).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
 }
+// Número com até 2 casas, sem zeros à direita (ex.: 13.800 / 0,5)
+function num(x){ return Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 2}); }
 //#endregion ValidateNumber
 
 //#region Tables
@@ -1174,6 +1320,7 @@ function calcularLAS() {
 
 //#region GetInputs
   const ID = document.getElementById('I').value.trim(); // Identificação do Painel
+  const ORIG = document.getElementById('O').value.trim(); // Origem da alimentação (trafo, painel, rede...)
   const V = n(document.getElementById('V').value); // Tensão do Sistema
   const S = n(document.getElementById('S').value); // Potência do Trafo
   const Z = n(document.getElementById('Z').value); // Impedância do Trafo
@@ -1191,31 +1338,31 @@ function calcularLAS() {
 //Tensão abaixo de 208 V (EXBT): fora da faixa dos métodos de cálculo; gera só a etiqueta de ATENÇÃO, sem memória de cálculo
   if (V > 0 && V < 208) {
     if (iccManual ? Ik <= 0 : (S <= 0 || Z <= 0)) {
-      document.getElementById('txt').innerHTML = '<span class="erro">Por favor, informe valores válidos e maiores que zero para a tensão e a corrente de curto-circuito (ou potência e impedância do trafo).</span>';
+      mostrarErro('Por favor, informe valores válidos e maiores que zero para a tensão e a corrente de curto-circuito (ou potência e impedância do trafo).');
       return;
     }
     const ICC = calcularICC();
-    const num = (x) => Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 2});
     definirEXBT(true);
-    document.getElementById('k-tag').textContent = [ID, `${num(V)} V`, `ICC ${fmt(ICC, 1)} kA`, 'EXBT'].filter(Boolean).join(' · ');
     document.getElementById('et-id').textContent  = ID || '--';
+    ajustarFonteID();
+    document.getElementById('et-o').textContent   = ORIG || '--';
     document.getElementById('et-v').textContent   = `${num(V)} V`;
     document.getElementById('et-icc').textContent = `${fmt(ICC, 1)} kA`;
     document.getElementById('et-epi').innerHTML = '<ul class="epi-lista">' +
       ['Capacete, Óculos de Proteção e Protetor Auricular', 'Vestimenta de Algodão (vedado uso de material sintético)', 'Luvas Multitato', 'Calçado de Couro']
         .map(t => `<li>${t}</li>`).join('') + '</ul>';
-    document.getElementById('txt').innerHTML = '';
-    document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1200px)').matches ? 'start' : 'nearest' });
+    document.getElementById('txt').innerHTML = ''; // o aviso (#mem-exbt) ocupa o lugar da memória
+    document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1279px)').matches ? 'start' : 'nearest' });
     return;
   }
 //Valores Menores que Zero
   if (V <= 0 || G <= 0 || D <= 0 || T <= 0 || (!(E === "VOA" || E === "HOA") && (A <= 0 || L <= 0 || P <= 0)) || (iccManual ? Ik <= 0 : (S <= 0 || Z <= 0))) {
-      document.getElementById('txt').innerHTML = '<span class="erro">Por favor, informe valores válidos e maiores que zero para todos os campos.</span>';
+      mostrarErro('Por favor, informe valores válidos e maiores que zero para todos os campos.');
       return;
   }
 //Valores de Tensão Maiores que 15kV
   if (V > 15000) {
-      document.getElementById('txt').innerHTML = '<span class="erro">A tensão informada está acima do limite suportado (15.000 V).</span>';
+      mostrarErro('A tensão informada está acima do limite suportado (15.000 V).');
       return;
   }
 //#endregion Alerts
@@ -1245,7 +1392,6 @@ function calcularLAS() {
   const sep2  = "-".repeat(W) + "\n";
   const v     = (s) => `<span class="v">${s}</span>`;
   const esc   = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const num   = (x) => Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 2});
   const mmIn  = (x) => `${v(fmt(x, 0) + " mm")} / ${v(fmt(x / 25.4, 1) + " in")}`;
   const dado  = (sim, rot, val) => ` (${sim}) ${rot}: ${val}\n`;
   const ref   = (rot, m, r, un, dec, sepMR = " / ") =>
@@ -1259,10 +1405,11 @@ function calcularLAS() {
     ref(`Ref.${V}V`,  o[p + "m_final"], o[p + "r_final"], un, dec, " - ");
 
   const titulo = "MEMÓRIA DE CÁLCULO";
-  let out = sep1 + " ".repeat(Math.floor((W - titulo.length) / 2)) + titulo + "\n" + sep1;
+  let out = sep1 + " ".repeat(Math.floor((W - titulo.length) / 2)) + `<b class="tit">${titulo}</b>` + "\n" + sep1;
   const painelFechado = !(E === "VOA" || E === "HOA"); // ao ar livre não há painel: dimensões e FCinvo não são exibidos
 
-  out += dado("I", "Identificação", v(esc(ID)));
+  out += dado("I", "Identificação", v(esc(ID || "--")));
+  out += dado("O", "Origem",        v(esc(ORIG || "--")));
   out += dado("V", "Tensão do Sistema",          v(`${num(V)} V`));
   if (!iccManual) {
     out += dado("S", "Potência do Trafo",        v(`${num(S)} kVA`));
@@ -1303,9 +1450,10 @@ function calcularLAS() {
   kpi('k-iarc', IARC.IARCm_final, IARC.IARCr_final, IARC_final, 1);
   kpi('k-ei',   EI.EIm_final,     EI.EIr_final,     EI_final,   1);
   kpi('k-las',  LAS.LASm_final,   LAS.LASr_final,   LAS_final,  0);
-  document.getElementById('k-tag').textContent = [ID, `${num(V)} V`, `ICC ${fmt(ICC, 1)} kA`, `D ${num(D)} mm`, `T ${num(T)} ms`, E].filter(Boolean).join(' · ');
   //#region Etiqueta
   document.getElementById('et-id').textContent   = ID || '--';
+  ajustarFonteID();
+  document.getElementById('et-o').textContent    = ORIG || '--';
   document.getElementById('et-v').textContent    = `${num(V)} V`;
   document.getElementById('et-icc').textContent  = `${fmt(ICC, 1)} kA`;
   document.getElementById('et-iarc').textContent = `${fmt(IARC_final, 1)} kA`;
@@ -1321,7 +1469,7 @@ function calcularLAS() {
   //#endregion Etiqueta
   //#endregion Cartões de resultado
   document.getElementById('txt').innerHTML = out;
-  document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1200px)').matches ? 'start' : 'nearest' });
+  document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1279px)').matches ? 'start' : 'nearest' });
   //#endregion Resultados
 });
 </script>
