@@ -311,7 +311,7 @@
     /* Folha A4 do PDF: cabeçalho + etiqueta + memória de cálculo, sempre em uma única página */
     /* Folhas do PDF: montadas só na hora de imprimir (computador) ou de gerar o PDF (celular); na tela ficam fora da área visível */
     #folha{position:fixed; left:-30000px; top:0; background:#ffffff; color:#111111;}
-    #folha .folha-pag{display:flex; flex-direction:column; align-items:center; width:210mm; padding:10mm 12mm 0; box-sizing:border-box;}
+    #folha .folha-pag{display:flex; flex-direction:column; align-items:center; width:210mm; padding:10mm 12mm 10mm; box-sizing:border-box;}
     #folha .folha-pag + .folha-pag{break-before:page; page-break-before:always;}
     #folha .folha-cab{
       align-self:stretch; display:flex; justify-content:space-between; align-items:baseline; gap:8mm;
@@ -938,7 +938,7 @@ function ajustarFolhaMemoria(corpo, mem, tit, caixa, et){
   [mem, tit].forEach(el => { el.style.fontSize = fs + 'px'; el.style.lineHeight = LH; el.style.letterSpacing = esp + 'px'; el.style.width = (145 * MM * s) + 'px'; });
   tit.querySelector('span').textContent = Math.round(s * 100) + '%';
   caixa.style.width = (145 * MM * s) + 'px'; caixa.style.height = (100 * MM * s) + 'px';
-  et.style.transform = `scale(${s})`;                                         // transform (e não zoom): o html2canvas do celular respeita
+  et.style.transform = `scale(${s})`;   // na impressão do computador; no PDF do celular a etiqueta vira imagem (ver gerarPdf)
 }
 function desmontarFolha(){
   const f = document.getElementById('folha'); if (f) f.remove();
@@ -1064,8 +1064,19 @@ async function gerarPdf(modo){
   } else {
     montarFolha();
     const folha = document.getElementById('folha');
-    folha.classList.add('gerando');
     try {
+      // O html2canvas não reproduz bem a etiqueta reduzida com transform (ela sai deslocada e cortada).
+      // Por isso a etiqueta é fotografada em tamanho real e entra na folha como imagem, já na escala certa.
+      for (const caixa of folha.querySelectorAll('.folha-et-caixa')) {
+        const et = caixa.querySelector('.safety-sticker');
+        const escala = et.style.transform; et.style.transform = 'none';
+        const cv = await window.html2canvas(et, { scale: 3, backgroundColor: '#ffffff', logging: false });
+        et.style.transform = escala;
+        const img = document.createElement('img');
+        img.src = cv.toDataURL('image/png'); img.style.cssText = 'display:block; width:100%; height:100%;';
+        et.replaceWith(img);
+      }
+      folha.classList.add('gerando');
       await Promise.all(Array.from(folha.querySelectorAll('img')).map(im => im.decode().catch(() => {})));
       for (const pg of folha.querySelectorAll('.folha-pag')) paginas.push(await fotografar(pg, 2.5, 210, 297, 0, 0.92)); // ~240 dpi
     } finally { desmontarFolha(); }
