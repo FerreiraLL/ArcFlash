@@ -78,7 +78,7 @@
     .campos.tres input{padding-left:8px; padding-right:8px;}
     label{display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:4px;}
     label i{font-style:normal; color:var(--text-faint); font-size:11.5px;}
-    input,select{
+    input,select,textarea{
       width:100%; padding:clamp(8px,1vh,12px) 10px; font:500 14px 'IBM Plex Mono',monospace; color:var(--text);
       background:var(--field); border:1px solid var(--line); border-radius:2px;
       transition:border-color .15s, box-shadow .15s;
@@ -86,8 +86,15 @@
     select{font-family:'IBM Plex Sans',sans-serif; font-weight:500; cursor:pointer;}
     input:disabled{opacity:.4; cursor:not-allowed;}
     input::placeholder{color:var(--text-faint); font-weight:400;}
-    input:focus,select:focus{outline:none; border-color:var(--safety); box-shadow:0 0 0 3px var(--safety-glow);}
-    #iccHint{margin-top:5px; font-size:11.5px; color:var(--safety);}
+    input:focus,select:focus,textarea:focus{outline:none; border-color:var(--safety); box-shadow:0 0 0 3px var(--safety-glow);}
+    /* comentário cinza dentro do campo do curto, logo após o número: origem da corrente */
+    .icc-wrap{position:relative;}
+    textarea{display:block; resize:none; overflow-y:auto; height:calc(3 * 1.35em + 14px); font:400 13.5px/1.35 'IBM Plex Sans',sans-serif;} /* 3 linhas; texto maior rola dentro do campo */
+    /* Botões de impressão no rodapé da memória: sempre visíveis, mesmo com muitas imagens */
+    .mem-acoes{padding:12px 18px; border-top:1px solid var(--line); background:var(--panel-raised);}
+    #iccHint{position:absolute; top:50%; transform:translateY(-50%); left:10px; pointer-events:none; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis; font:400 12px 'IBM Plex Sans',sans-serif; color:var(--text-faint);}
+    @media (max-width:600px){ #iccHint{font-size:11px; letter-spacing:-.1px;} }
     .actions{margin-top:auto; padding-top:10px;}
     button#calc{
       width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
@@ -155,7 +162,11 @@
       #kpis.exbt + #etq-box{padding-bottom:80px;} /* abaixo de 208 V: etiqueta cerca de duas linhas (40 px) acima do centro */
       .painelMemoria pre#txt{min-width:61ch;} /* largura final desde o início: a coluna não muda ao calcular */
       input,select{padding-top:7px; padding-bottom:7px;}
-      .painelEntrada .painel-body{gap:8px; padding-top:12px; padding-bottom:14px;} .campos, .campos.tres{row-gap:8px;} .grupo > h3{margin-bottom:8px;}
+      .painelEntrada .painel-body{gap:6px; padding-top:10px; padding-bottom:18px;} .campos, .campos.tres{row-gap:6px;} .grupo > h3{margin-bottom:6px; padding-bottom:4px;}
+      .painelEntrada label{margin-bottom:3px;}
+      .painelEntrada input, .painelEntrada select{padding-top:6px; padding-bottom:6px;}
+      .painelEntrada .dropzone{padding:14px; min-height:112px;} .painelEntrada .dz-icone{width:48px; height:48px;}
+      button#calc{padding:11px;} .btn-print{padding:9px 8px;}
     }
     /* Tablet e celular: dados de entrada, resultados e memória empilhados */
     @media (max-width:1279px){
@@ -170,6 +181,14 @@
       .painelMemoria pre#txt{font-size:clamp(8px,2.15vw,12px);}
       input,select{font-size:16px;} /* abaixo de 16 px o Safari do iPhone dá zoom ao tocar no campo */
       .btn-pre{display:none;} /* celular: botões "ETIQUETA" e "RELATÓRIO" (o ícone de impressora já indica a ação) */
+    }
+    .rot-sm{display:none;}
+    @media (max-width:600px){ .rot-lg{display:none;} .rot-sm{display:inline;} }   /* celular: rótulos abreviados */
+    @media (max-width:600px){ .topbar-right{width:100%; flex-direction:column; align-items:center; gap:8px;} }   /* celular: referência e botão centralizados */
+    /* Tablet e celular: ETIQUETA / RELATÓRIO no topo da memória, presos no alto da tela enquanto ela rola */
+    @media (max-width:1279px){
+      .painelMemoria > .painel-head{order:-2;}
+      .mem-acoes{order:-1; position:sticky; top:0; z-index:5; border-top:none; border-bottom:1px solid var(--line); box-shadow:0 4px 12px rgba(15,23,42,.08);}
     }
     @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 
@@ -246,6 +265,21 @@
     .dz-titulo{font-size:13.5px; font-weight:700; color:var(--text);}
     .dz-dica{font-size:11.5px; color:var(--text-faint);}
     .dz-cont{font-size:11.5px; font-weight:600; color:var(--safety);}
+    /* Progresso das imagens: anel em volta do ícone + barra na base da área (laranja da calculadora) */
+    .dropzone{position:relative; overflow:hidden; --p:0;}
+    .dz-icone{position:relative;}
+    .dz-icone::before{content:''; position:absolute; inset:-5px; border-radius:50%; opacity:0; transition:opacity .2s;
+      background:conic-gradient(var(--safety) calc(var(--p) * 1%), var(--line-soft) 0);
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+              mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));}
+    .dz-ic{display:none; align-items:center; justify-content:center; gap:3px;}
+    .dropzone:not(.processando):not(.concluido) .dz-ic-livre, .dropzone.processando .dz-ic-proc, .dropzone.concluido .dz-ic-ok{display:flex;}
+    .dz-ic-proc i{width:5px; height:5px; border-radius:50%; background:currentColor; animation:dzPonto 1s infinite ease-in-out;}
+    .dz-ic-proc i:nth-child(2){animation-delay:.15s;} .dz-ic-proc i:nth-child(3){animation-delay:.3s;}
+    @keyframes dzPonto{0%,80%,100%{opacity:.25; transform:translateY(0);} 40%{opacity:1; transform:translateY(-3px);}}
+    .dropzone.processando .dz-icone::before{opacity:1;}
+    .dropzone.concluido .dz-icone{background:var(--safety); color:#fff; box-shadow:0 0 0 4px var(--safety-glow);}
+
     .dz-cont:empty{display:none;}
     @media (hover:none){ .dz-dica{display:none;} } /* celular: não há arrastar e soltar */
     .painelMemoria .painel-body > *, .painelResultados .painel-body > *{flex-shrink:0;} /* conteúdo maior que a coluna rola, em vez de ser espremido */
@@ -292,6 +326,13 @@
     }
     #folha pre .v, #folha pre .tit{color:#111111; font-weight:600;}
     #folha pre .tit{font-weight:700;}
+    #folha .folha-pag-mem{height:277mm;}   /* folha 1 com altura definida para o ajuste de proporção (sobra p/ rodapé do iPhone) */
+    #folha .folha-corpo{flex:1; min-height:0; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2mm 0;}
+    #folha .folha-corpo pre{margin:0;}
+    #folha .folha-et-tit{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace; color:#333333; white-space:pre; margin-bottom:1.5mm;}
+    #folha .folha-et-tit b{color:#111111; font-weight:700;}
+    #folha .folha-et-caixa{flex:none; position:relative;}
+    #folha .folha-et-caixa .safety-sticker{position:absolute; left:0; top:0; transform-origin:0 0;}
     #folha .folha-pag-foto{height:270mm;} /* um pouco menor que o A4: sobra espaço para o rodapé que o iPhone acrescenta */
     #folha .folha-foto-area{flex:1; min-height:0; align-self:stretch; display:flex; align-items:center; justify-content:center;}
     #folha .folha-foto{display:block; max-width:186mm; max-height:100%; width:auto; height:auto; object-fit:contain;}
@@ -318,11 +359,11 @@
     </div>
     <div>
       <h1>Arc<span>Flash</span> · Energia Incidente</h1>
-      <div class="sub">Cálculo de (IARC) Corrente de Arco Elétrico, (EI) Energia Incidente e (LAS) Limite de Aproximação Seguro</div>
+      <div class="sub"><span class="rot-lg">Cálculo de (IARC) Corrente de Arco Elétrico, (EI) Energia Incidente e (LAS) Limite de Aproximação Seguro</span><span class="rot-sm">Corrente de Arco, Energia Incidente e LAS</span></div>
     </div>
   </div>
   <div class="topbar-right">
-    <div class="pill">Ref.: <b>ABNT NBR 17227:2025 / IEEE 1584:2018</b></div>
+    <div class="pill">Ref.: <b>ABNT NBR 17227:2025 / IEEE 1584:2018 / Prysmian</b></div>
     <button class="pill pill-btn" id="btn-regras" type="button" aria-haspopup="dialog"><b>Regras de Cálculo</b></button>
   </div>
  </div>
@@ -339,11 +380,11 @@
         <div class="grupo">
           <h3>1 · Identificação</h3>
           <div class="campos">
-            <div class="full">
+            <div>
               <label for="I">Identificação <i>(I)</i></label>
               <input id="I" type="text" value="" placeholder="QDGBT-XX"/>
             </div>
-            <div class="full">
+            <div>
               <label for="O">Origem <i>(O)</i></label>
               <input id="O" type="text" value="" placeholder="TF-XX"/>
             </div>
@@ -351,47 +392,71 @@
         </div>
 
         <div class="grupo">
-          <h3>2 · Fonte e curto-circuito</h3>
-          <div class="campos">
+          <h3>2 · Alimentação</h3>
+          <div class="campos tres">
             <div>
-              <label for="V">Tensão do Sistema <i>(V)</i></label>
-              <input id="V" type="number" step="1" value="380" placeholder="Ex: 380"/>
+              <label for="V">Tensão <i>(V)</i></label>
+              <input id="V" type="number" step="1" value="380" placeholder="380"/>
             </div>
             <div>
-              <label for="ICCin">Corrente de Curto-Circuito <i>(kA)</i></label>
-              <input id="ICCin" type="number" step="0.01" placeholder="Ex: 15,2"/>
+              <label for="S">Pot. Trafo <i>(kVA)</i></label>
+              <input id="S" type="number" step="1" value="500" placeholder="500"/>
             </div>
             <div>
-              <label for="S">Potência do Trafo <i>(kVA)</i></label>
-              <input id="S" type="number" step="1" value="500" placeholder="Ex: 500"/>
-            </div>
-            <div>
-              <label for="Z">Impedância do Trafo <i>(Z%)</i></label>
-              <input id="Z" type="number" step="0.01" value="5" placeholder="Ex: 5"/>
-            </div>
-            <div class="full">
-              <div id="iccHint" style="display:none">Corrente de curto-circuito informada manualmente, apague para voltar ao cálculo pelo trafo.</div>
+              <label for="Z">Imp. Trafo <i>(Z%)</i></label>
+              <input id="Z" type="number" step="0.01" value="5" placeholder="5"/>
             </div>
           </div>
         </div>
 
         <div class="grupo">
-          <h3>3 · Exposição e eletrodos</h3>
+          <h3>3 · Condutor</h3>
           <div class="campos tres">
             <div>
-              <label for="D">Dist. trabalho “D” <i>(mm)</i></label>
-              <input id="D" type="number" step="0.1" value="457" placeholder="457"/>
+              <label for="N">Cond. p/ Fase “N”</label>
+              <input id="N" type="number" step="1" min="1" placeholder="-"/>
             </div>
             <div>
-              <label for="T">Tempo Ext. Arco “T” <i>(ms)</i></label>
-              <input id="T" type="number" step="0.1" value="100" placeholder="100"/>
+              <label for="B">Bitola “B” <i>(mm²)</i></label>
+              <select id="B"><option value="">-</option></select>
             </div>
             <div>
-              <label for="G">Dist. Eletrodos “G” <i>(mm)</i></label>
-              <input id="G" type="number" step="0.1" value="25" placeholder="25"/>
+              <label for="C"><span class="rot-lg">Comprimento</span><span class="rot-sm">Comp.</span> “C” <i>(m)</i></label>
+              <input id="C" type="number" step="0.1" min="0" placeholder="-"/>
             </div>
           </div>
-          <div class="campos" style="margin-top:10px">
+        </div>
+
+        <div class="grupo">
+          <h3>4 · Curto-Circuito</h3>
+          <div class="campos">
+            <div class="full">
+              <label for="ICCin">Corrente de Curto-Circuito <i>(kA)</i></label>
+              <div class="icc-wrap">
+                <input id="ICCin" type="number" step="0.01" placeholder="15,2"/>
+                <span id="iccHint" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>5 · Painel</h3>
+          <div class="campos tres">
+            <div>
+              <label for="A">Altura “A” <i>(mm)</i></label>
+              <input id="A" type="number" step="0.1" value="500" placeholder="500"/>
+            </div>
+            <div>
+              <label for="L">Largura “L” <i>(mm)</i></label>
+              <input id="L" type="number" step="0.1" value="500" placeholder="500"/>
+            </div>
+            <div>
+              <label for="P"><span class="rot-lg">Profundidade</span><span class="rot-sm">Prof.</span> “P” <i>(mm)</i></label>
+              <input id="P" type="number" step="0.1" value="300" placeholder="300"/>
+            </div>
+          </div>
+          <div class="campos" style="margin-top:8px">
             <div class="full">
               <label for="E">Configuração dos Eletrodos “E”</label>
               <select id="E">
@@ -403,28 +468,31 @@
               </select>
             </div>
           </div>
-          <div class="campos tres" style="margin-top:10px">
+          <div class="campos tres" style="margin-top:8px">
             <div>
-              <label for="A">Altura <i>(mm)</i></label>
-              <input id="A" type="number" step="0.1" value="500" placeholder="500"/>
+              <label for="D"><span class="rot-lg">Dist. Trabalho</span><span class="rot-sm">D. Trabalho</span><span class="rot-lg"> “D”</span> <i>(mm)</i></label>
+              <input id="D" type="number" step="0.1" value="457" placeholder="457"/>
             </div>
             <div>
-              <label for="L">Largura <i>(mm)</i></label>
-              <input id="L" type="number" step="0.1" value="500" placeholder="500"/>
+              <label for="G"><span class="rot-lg">Dist. Eletrodos</span><span class="rot-sm">D. Eletrodo</span><span class="rot-lg"> “G”</span> <i>(mm)</i></label>
+              <input id="G" type="number" step="0.1" value="25" placeholder="25"/>
             </div>
             <div>
-              <label for="P">Profundidade <i>(mm)</i></label>
-              <input id="P" type="number" step="0.1" value="300" placeholder="300"/>
+              <label for="T"><span class="rot-lg">Tempo Ext. Arco</span><span class="rot-sm">T. Ext. Arco</span><span class="rot-lg"> “T”</span> <i>(ms)</i></label>
+              <input id="T" type="number" step="0.1" value="100" placeholder="100"/>
             </div>
           </div>
         </div>
 
         <div class="grupo">
-          <h3>4 · Anexar Imagens</h3>
-          <label class="dropzone" id="dropzone" for="fotos">
-            <input id="fotos" class="vh" type="file" accept="image/*" multiple/>
-            <span class="dz-icone" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+          <h3>6 · Observações e Imagens</h3>
+          <textarea id="OBS" rows="3" placeholder="Observações do levantamento (aparecem na memória de cálculo)"></textarea>
+          <label class="dropzone" style="margin-top:8px" id="dropzone" for="fotos">
+            <input id="fotos" class="vh" type="file" accept="image/*,.jpg,.jpeg,.png,.heic,.heif,.webp" multiple/>
+            <span class="dz-icone" id="dz-icone" aria-hidden="true">
+              <span class="dz-ic dz-ic-livre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg></span>
+              <span class="dz-ic dz-ic-proc"><i></i><i></i><i></i></span>
+              <span class="dz-ic dz-ic-ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></span>
             </span>
             <span class="dz-textos">
               <span class="dz-titulo">Adicionar imagens</span>
@@ -434,22 +502,6 @@
           </label>
         </div>
 
-        <div class="actions">
-          <button id="calc" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z"/></svg>
-            CALCULAR
-          </button>
-          <div class="print-par">
-            <button class="btn-print" id="btn-print-etq" type="button" title="PDF de uma página com 145 x 100 mm, para impressora de etiquetas">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-              <span><span class="btn-pre">IMPRIMIR </span>ETIQUETA</span>
-            </button>
-            <button class="btn-print" id="btn-print-rel" type="button" title="PDF em A4: etiqueta, memória de cálculo e imagens">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-              <span><span class="btn-pre">IMPRIMIR </span>RELATÓRIO</span>
-            </button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -461,17 +513,17 @@
         <div class="aviso">A ABNT NBR 17227:2025 e o IEEE 1584:2018 orientam que os cálculos sejam realizados com as correntes de arco médias e reduzidas, adotando o maior valor obtido.</div>
         <div class="kpi-stack">
           <div class="kpi">
-            <div class="rot">(EI) Energia incidente</div>
+            <div class="rot">(EI) Energia Incidente</div>
             <div class="big"><b id="k-ei-val">--</b><em>cal/cm²</em></div>
             <div class="mr"><span>média <b id="k-ei-m">--</b> cal/cm²</span><span>reduzida <b id="k-ei-r">--</b> cal/cm²</span></div>
           </div>
           <div class="kpi">
-            <div class="rot">(IARC) Corrente de arco</div>
+            <div class="rot">(IARC) Corrente de Arco</div>
             <div class="big"><b id="k-iarc-val">--</b><em>kA</em></div>
             <div class="mr"><span>média <b id="k-iarc-m">--</b> kA</span><span>reduzida <b id="k-iarc-r">--</b> kA</span></div>
           </div>
           <div class="kpi">
-            <div class="rot">(LAS) Limite de aproximação seguro</div>
+            <div class="rot">(LAS) Limite de Aproximação<span class="rot-lg"> Seguro</span></div>
             <div class="big"><b id="k-las-val">--</b><em>mm</em></div>
             <div class="mr"><span>médio <b id="k-las-m">--</b> mm</span><span>reduzido <b id="k-las-r">--</b> mm</span></div>
           </div>
@@ -523,9 +575,21 @@
         <div class="res-erro" id="res-erro" role="alert" hidden></div>
         <div class="kpi kpi-exbt" id="mem-exbt"></div>
         <div class="result" id="out">
-          <pre id="txt">Preencha os dados de entrada e clique em CALCULAR.</pre>
+          <pre id="txt">Preencha os dados de entrada.</pre>
         </div>
         <div class="mem-fotos" id="mem-fotos"></div>
+      </div>
+      <div class="mem-acoes">
+          <div class="print-par">
+            <button class="btn-print" id="btn-print-etq" type="button" title="PDF de uma página com 145 x 100 mm, para impressora de etiquetas">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span><span class="btn-pre">IMPRIMIR </span>ETIQUETA</span>
+            </button>
+            <button class="btn-print" id="btn-print-rel" type="button" title="PDF em A4: etiqueta, memória de cálculo e imagens">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span><span class="btn-pre">IMPRIMIR </span>RELATÓRIO</span>
+            </button>
+          </div>
       </div>
     </section>
     <!-- #endregion MEMÓRIA DE CÁLCULO -->
@@ -554,7 +618,15 @@ CCM BT : D 457,2mm : G 25mm : ALP 355,6mm x 304,8mm x 203,2mm</div>
 
         <details class="regraItem">
           <summary>(RC.1) Corrente de Curto-Circuito Trifásica (ICC)[kA]</summary>
-          <div class="regraContent">ICC = kVA/(√3*V*(Z%/100))</div>
+          <div class="regraContent">Impedância do trafo [Ω]:
+	Zt = (Z%/100)*V²/(kVA*1000)
+Impedância do condutor [Ω]:
+	Zc = z*(C/1000)/N
+	Zc% = Zc/(V²/(kVA*1000))*100
+	z = impedância do condutor [Ω/km], conforme (TB.4)  N = condutores por fase, C = comprimento [m]
+Corrente de curto-circuito [kA]:
+	ICC = V/(√3*(Zt+Zc))/1000
+	ICC = kVA/(√3*V*(Z%/100))</div>
         </details>
 
         <details class="regraItem">
@@ -739,6 +811,30 @@ HOA:600V:    {k1: 3.470417, k2: 0.465, k3: -0.261863, k4: 0, k5: 0, k6: -3.895e-
 HOA:2700V:   {k1: 3.616266, k2: 0.149, k3: -0.761561, k4: 0, k5: 0, k6: 7.859e-10, k7: -1.914e-7, k8: -9.128e-6, k9: -0.0007, k10: 0.9981, k11: 0, k12: -1.639, k13: 1.078},
 HOA:14300V:  {k1: 2.04049,  k2: 0.177, k3: 1.005092,  k4: 0, k5: 0, k6: 7.859e-10, k7: -1.914e-7, k8: -9.128e-6, k9: -0.0007, k10: 0.9981, k11: -0.05, k12: -1.633, k13: 1.151}</div>
         </details>
+
+        <details class="regraItem">
+          <summary>(TB.4) Tabela de impedância dos condutores (z)[Ω/km]</summary>
+          <div class="regraContent">z = √(Rca²+XL²)
+
+  1,5 mm²   Rca  17,00   XL  0,15   z  17,001
+  2,5 mm²   Rca  10,20   XL  0,14   z  10,201
+    4 mm²   Rca   6,31   XL  0,13   z   6,311
+    6 mm²   Rca   4,21   XL  0,12   z   4,212
+   10 mm²   Rca   2,44   XL  0,12   z   2,443
+   16 mm²   Rca   1,54   XL  0,11   z   1,544
+   25 mm²   Rca   1,00   XL  0,11   z   1,006
+   35 mm²   Rca   0,71   XL  0,11   z   0,718
+   50 mm²   Rca   0,49   XL  0,10   z   0,500
+   70 mm²   Rca   0,35   XL  0,10   z   0,364
+   95 mm²   Rca   0,26   XL  0,10   z   0,279
+  120 mm²   Rca   0,21   XL  0,10   z   0,233
+  150 mm²   Rca   0,17   XL  0,10   z   0,197
+  185 mm²   Rca   0,14   XL  0,10   z   0,172
+  240 mm²   Rca   0,11   XL  0,09   z   0,142
+  300 mm²   Rca   0,09   XL  0,09   z   0,127
+  400 mm²   Rca   0,07   XL  0,09   z   0,114
+  500 mm²   Rca   0,06   XL  0,09   z   0,108</div>
+        </details>
       </div>
 
 
@@ -766,6 +862,7 @@ function montarFolha(){
     st.textContent = '@page{size:145mm 100mm; margin:0;}';   // a página passa a ter o tamanho exato da etiqueta
     document.head.appendChild(st);
     document.body.appendChild(folha);
+    encaixarID(folha);
     return;
   }
   const data = new Date().toLocaleDateString('pt-BR'); // só a data, sem hora
@@ -779,21 +876,24 @@ function montarFolha(){
     return pg;
   }
 
-  // Folha 1: etiqueta 145 x 100 mm e, abaixo dela, a memória de cálculo (abaixo de 208 V não há memória)
+  // Folha 1: memória de cálculo, título "ETIQUETA (xx%):" e a etiqueta reduzida na mesma largura da memória
+  // (abaixo de 208 V não há memória: só a etiqueta, em tamanho real)
   const et = document.getElementById('etiqueta').cloneNode(true);
   et.removeAttribute('id'); et.style.zoom = '';
   et.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  const pg1 = novaPagina(); pg1.appendChild(et);
-  if (!modoEXBT) {
-    // fonte calculada para a memória caber no restante da folha, com 2 linhas em branco abaixo da etiqueta
+  const pg1 = novaPagina();
+  let ajustar = null;
+  if (modoEXBT) pg1.appendChild(et);
+  else {
+    pg1.classList.add('folha-pag-mem');
+    const corpo = document.createElement('div'); corpo.className = 'folha-corpo';
     const mem = document.createElement('pre');
     mem.innerHTML = document.getElementById('txt').innerHTML;
-    const linhas = mem.textContent.replace(/\n$/, '').split('\n').length + 2;
-    const livre  = 296 - 10 - 14 - 100 - 18;   // A4 - margem sup. - cabeçalho - etiqueta - reserva p/ rodapé do iPhone [mm]
-    const fonte  = Math.min(3.4, livre / (linhas * 1.25));
-    mem.style.fontSize = fonte.toFixed(2) + 'mm'; mem.style.lineHeight = '1.25';
-    mem.style.marginTop = (2 * 1.25 * fonte).toFixed(2) + 'mm';
-    pg1.appendChild(mem);
+    const tit = document.createElement('div'); tit.className = 'folha-et-tit';
+    tit.innerHTML = '<b>ETIQUETA</b> (<span>100%</span>):';
+    const caixa = document.createElement('div'); caixa.className = 'folha-et-caixa'; caixa.appendChild(et);
+    corpo.append(mem, tit, caixa); pg1.appendChild(corpo);
+    ajustar = () => ajustarFolhaMemoria(corpo, mem, tit, caixa, et);
   }
 
   // Folhas 3 em diante: uma imagem anexada por folha (A4 em pé), centralizada na área abaixo do cabeçalho
@@ -806,6 +906,39 @@ function montarFolha(){
   });
 
   document.body.appendChild(folha);
+  encaixarID(folha);
+  if (ajustar) ajustar();
+}
+// Identificação da etiqueta sempre em uma linha: reduz a fonte até caber (a fonte da impressão pode diferir da tela)
+function encaixarID(raiz){
+  raiz.querySelectorAll('.destaque-id').forEach(el => {
+    el.style.whiteSpace = 'nowrap';
+    let f = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && f > 14) { f -= 0.5; el.style.fontSize = f + "px"; }
+  });
+}
+// Reduz a etiqueta só o necessário para a memória (60 colunas) ter a mesma largura dela e tudo caber na folha.
+// Limite: etiqueta a 70%; se ainda não couber, as letras da memória ganham espaçamento para manter a largura.
+function ajustarFolhaMemoria(corpo, mem, tit, caixa, et){
+  const MM = 96 / 25.4, LH = 1.22, W = 60;
+  const n = mem.textContent.replace(/\n$/, '').split('\n').length + 1;       // +1: título da etiqueta
+  const amostra = document.createElement('span');
+  amostra.textContent = '0'.repeat(W);
+  amostra.style.cssText = `font-family:${getComputedStyle(mem).fontFamily}; font-size:100px; white-space:pre; position:absolute; visibility:hidden`;
+  corpo.appendChild(amostra);
+  const cw = amostra.getBoundingClientRect().width / W / 100;                // largura de 1 caractere por px de fonte
+  amostra.remove();
+  const disp = corpo.clientHeight - 1.5 * MM;                                 // altura útil (menos o espaço sob o título)
+  let s, fs, esp = 0;
+  for (s = 1; s >= 0.70; s -= 0.01) {
+    fs = 145 * MM * s / (W * cw);
+    if (n * LH * fs + 100 * MM * s <= disp) break;
+  }
+  if (s < 0.70) { s = 0.70; fs = (disp - 100 * MM * s) / (n * LH); esp = (145 * MM * s - fs * cw * W) / W; }
+  [mem, tit].forEach(el => { el.style.fontSize = fs + 'px'; el.style.lineHeight = LH; el.style.letterSpacing = esp + 'px'; el.style.width = (145 * MM * s) + 'px'; });
+  tit.querySelector('span').textContent = Math.round(s * 100) + '%';
+  caixa.style.width = (145 * MM * s) + 'px'; caixa.style.height = (100 * MM * s) + 'px';
+  et.style.transform = `scale(${s})`;                                         // transform (e não zoom): o html2canvas do celular respeita
 }
 function desmontarFolha(){
   const f = document.getElementById('folha'); if (f) f.remove();
@@ -832,7 +965,6 @@ function sincronizarTitulo(){
   const calculado = modoEXBT || document.getElementById('et-ei').textContent !== '--';
   document.title = calculado ? tituloRelatorio() : tituloOriginal;
 }
-document.getElementById('calc').addEventListener('click', () => requestAnimationFrame(sincronizarTitulo));
 // Nome do PDF: "Etiqueta - ArcFlash - …" ou "Relatório - ArcFlash - …" (o iPhone usa o título da página como nome do arquivo)
 function tituloImpressao(){ return (modoImpressao === 'etiqueta' ? 'Etiqueta - ' : 'Relatório - ') + tituloRelatorio(); }
 function prepararImpressao(){ sincronizarTitulo(); document.title = tituloImpressao(); montarFolha(); }
@@ -854,7 +986,6 @@ function ajustarEtiqueta(){
   st.style.zoom = Math.min(1, box.clientWidth / st.offsetWidth);
 }
 const agendarAjuste = () => requestAnimationFrame(ajustarEtiqueta);
-document.getElementById('calc').addEventListener('click', agendarAjuste);
 window.addEventListener('resize', agendarAjuste);
 agendarAjuste();
 
@@ -998,32 +1129,111 @@ function desenharFotos(){
   document.getElementById('fotos-cont').textContent = n ? `${n} ${n === 1 ? 'imagem anexada' : 'imagens anexadas'}` : '';
 }
 // Reduz cada imagem para no máximo 2000 px no lado maior (JPEG 88 %): continua nítida numa folha A4
-// e fica 5 a 10 vezes mais leve que a foto original do celular. Se a redução falhar, usa o arquivo original.
+// e fica 5 a 10 vezes mais leve que a foto original do celular.
+// Formatos aceitos: JPG, JPEG, PNG e HEIC/HEIF. O HEIC (padrão do iPhone) é aberto direto quando o navegador sabe
+// ler (Safari); nos outros (Chrome/Edge no Windows) é convertido para JPEG pela biblioteca heic2any, baixada só nesse caso.
+// Imagem que não abrir é descartada sem aviso.
 const FOTO_MAX_PX = 2000;
-async function reduzirFoto(arquivo){
-  const original = URL.createObjectURL(arquivo);
+// Conversores de HEIC, tentados em ordem: heic-to (libheif recente, lê as fotos dos iPhones atuais) e heic2any (reserva)
+const CONVERSORES_HEIC = [
+  { url: 'https://cdn.jsdelivr.net/npm/heic-to@1/dist/iife/heic-to.js',
+    pronto: () => typeof window.HeicTo === 'function',
+    converter: (blob) => window.HeicTo({ blob, type: 'image/jpeg', quality: 0.9 }) },
+  { url: 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+    pronto: () => typeof window.heic2any === 'function',
+    converter: async (blob) => { const r = await window.heic2any({ blob, toType: 'image/jpeg', quality: 0.9 }); return Array.isArray(r) ? r[0] : r; } }
+];
+const EXT_FOTO = /\.(jpe?g|png|heic|heif|webp)$/i;
+const ehFoto = a => (a.type || '').startsWith('image/') || EXT_FOTO.test(a.name || '');
+// HEIC é reconhecido pelo conteúdo do arquivo (caixa "ftyp"), não pelo nome: funciona mesmo com a extensão trocada
+async function ehHeic(blob){
   try {
-    const img = new Image(); img.src = original; await img.decode();       // o navegador já aplica a rotação (EXIF) da foto
+    const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const txt = String.fromCharCode(...b.slice(4, 12));
+    return txt.startsWith('ftyp') && /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(txt.slice(4));
+  } catch (e) { return /hei[cf]/i.test(blob.type || '') || /\.hei[cf]$/i.test(blob.name || ''); }
+}
+function carregarScriptUrl(url){
+  return new Promise((ok, falha) => {
+    const sc = document.createElement('script'); sc.src = url; sc.onload = ok; sc.onerror = falha;
+    document.head.appendChild(sc);
+  });
+}
+async function converterHeic(blob){
+  for (const c of CONVERSORES_HEIC) {
+    try {
+      if (!c.pronto()) await carregarScriptUrl(c.url);
+      if (!c.pronto()) continue;
+      const jpg = await c.converter(blob);
+      if (jpg && jpg.size) return jpg;
+    } catch (e) { /* tenta o próximo conversor */ }
+  }
+  throw new Error('HEIC não convertido');
+}
+async function abrirImagem(blob){            // devolve { img, url } ou lança erro se o navegador não conseguir abrir
+  const url = URL.createObjectURL(blob);
+  const img = new Image(); img.src = url;
+  try { await img.decode(); return { img, url }; }                     // o navegador já aplica a rotação (EXIF)
+  catch (e) {
+    // segunda tentativa: alguns navegadores falham no decode() de fotos grandes, mas abrem pelo createImageBitmap
+    try {
+      const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      return { img: { naturalWidth: bmp.width, naturalHeight: bmp.height, fonte: bmp }, url };
+    } catch (e2) { URL.revokeObjectURL(url); throw e; }
+  }
+}
+async function reduzirFoto(arquivo){
+  if (!arquivo.size) return null;                                              // arquivo vazio (ex.: foto ainda no iCloud)
+  let aberta, fonte = arquivo;
+  try { aberta = await abrirImagem(arquivo); }
+  catch (e) {
+    if (!(await ehHeic(arquivo))) return null;
+    try {                                                                      // HEIC que o navegador não lê: converte
+      fonte = await converterHeic(arquivo);
+      aberta = await abrirImagem(fonte);
+    } catch (e2) { return null; }
+  }
+  const { img, url } = aberta;
+  try {
     const esc = Math.min(1, FOTO_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
-    if (esc === 1 && arquivo.size < 1.5e6) return original;                  // já é pequena: mantém como está
+    if (esc === 1 && fonte.size < 1.5e6 && fonte === arquivo && !/hei[cf]/i.test(arquivo.type + arquivo.name) && !img.fonte) return url;   // já é pequena: mantém como está
     const cv = document.createElement('canvas');
     cv.width = Math.round(img.naturalWidth * esc); cv.height = Math.round(img.naturalHeight * esc);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    cv.getContext('2d').drawImage(img.fonte || img, 0, 0, cv.width, cv.height);
+    if (img.fonte && img.fonte.close) img.fonte.close();
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.88));
-    if (!blob) return original;
-    URL.revokeObjectURL(original);
+    cv.width = cv.height = 0;                                                  // libera a memória do canvas (iPhone)
+    if (!blob) return url;
+    URL.revokeObjectURL(url);
     return URL.createObjectURL(blob);
-  } catch (e) { return original; }
+  } catch (e) { return url; }
 }
 async function adicionarFotos(arquivos){
-  const lista = Array.from(arquivos).filter(a => a.type.startsWith('image/'));
-  const urls = await Promise.all(lista.map(reduzirFoto));                     // mantém a ordem em que foram escolhidas
-  urls.forEach((url, i) => fotos.push({ url, nome: lista[i].name }));
+  // Uma foto por vez: abrir várias fotos de 12–48 MP ao mesmo tempo estoura a memória do iPhone e algumas falham
+  const lista = Array.from(arquivos).filter(ehFoto);
+  if (!lista.length) return;
+  const cont = document.getElementById('fotos-cont'), dz = document.getElementById('dropzone');
+  clearTimeout(adicionarFotos.timer);
+  dz.classList.remove('concluido'); dz.classList.add('processando');
+  const progresso = (x) => dz.style.setProperty('--p', Math.round(x));
+  for (const [k, arq] of lista.entries()) {
+    cont.textContent = `Processando imagem ${k + 1} de ${lista.length}…`;
+    progresso((k + 0.35) / lista.length * 100);                               // avança um pouco ao começar cada imagem
+    const url = await reduzirFoto(arq);
+    if (url) fotos.push({ url, nome: arq.name });
+    progresso((k + 1) / lista.length * 100);
+    desenharFotos(); cont.textContent = `Processando imagem ${Math.min(k + 2, lista.length)} de ${lista.length}…`;
+  }
   desenharFotos();
+  dz.classList.remove('processando'); dz.classList.add('concluido');
+  adicionarFotos.timer = setTimeout(() => { dz.classList.remove('concluido'); progresso(0); }, 1800);   // volta ao ícone normal
 }
 (function(){
   const inp = document.getElementById('fotos'), dz = document.getElementById('dropzone');
-  inp.addEventListener('change', () => { adicionarFotos(inp.files); inp.value = ''; }); // limpa para poder escolher o mesmo arquivo de novo
+  // iPhone/Android: com accept="image/*" o próprio iOS entrega as fotos HEIC já convertidas em JPEG (mais leve e confiável).
+  // No computador o accept lista .heic/.heif para o arquivo aparecer na janela; a conversão é feita na página.
+  if (MOVEL) inp.accept = 'image/*';
+  inp.addEventListener('change', () => { const arqs = Array.from(inp.files); inp.value = ''; adicionarFotos(arqs); }); // limpa para poder escolher o mesmo arquivo de novo
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('arrastando'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('arrastando'); }));
   dz.addEventListener('drop', e => adicionarFotos(e.dataTransfer.files));
@@ -1067,41 +1277,88 @@ async function adicionarFotos(arquivos){
 
 
 //#region Campo ICC
-let iccManual = false; // true = ICC digitado pelo usuário (S e Z ficam em branco e são ignorados)
-let guardaS = '', guardaZ = ''; // valores de S e Z guardados para restaurar
-const phS = document.getElementById('S').placeholder, phZ = document.getElementById('Z').placeholder; // placeholders originais
+// O curto é recalculado a cada alteração (antes de CALCULAR): trafo + condutor, se N, B e C estiverem preenchidos.
+// Impedância do condutor: z = √(Rca² + XL²) [Ω/km], Tabela 32 (Afumex Flex, 90 °C, trifólio) do Guia Prysmian Rev. 10.
+const BITOLAS = [ // [seção mm², z Ω/km]
+  ['1.5', 17.001], ['2.5', 10.201], ['4', 6.311], ['6', 4.212], ['10', 2.443], ['16', 1.544],
+  ['25', 1.006], ['35', 0.718], ['50', 0.500], ['70', 0.364], ['95', 0.279], ['120', 0.233],
+  ['150', 0.197], ['185', 0.172], ['240', 0.142], ['300', 0.127], ['400', 0.114], ['500', 0.108]
+];
+const Z_CABO = new Map(BITOLAS);
+const MSG_ICC = {
+  vazio: '(Ref.: ausente)',
+  manual: '(Ref.: manual)',
+  trafo: '(Ref.: Z%T)',
+  cond: '(Ref.: Z%T + Z%C)'
+};
+let iccManual = false; // true = ICC digitado pelo usuário (trafo e condutor ficam em branco e são ignorados)
 const elV = document.getElementById('V');
 const elS = document.getElementById('S');
 const elZ = document.getElementById('Z');
+const elN = document.getElementById('N');
+const elB = document.getElementById('B');
+const elC = document.getElementById('C');
 const elICC = document.getElementById('ICCin');
 const iccHint = document.getElementById('iccHint');
+BITOLAS.forEach(([s]) => { const o = document.createElement('option'); o.value = s; o.textContent = s.replace('.', ','); elB.appendChild(o); });
+const camposFonte = [elS, elZ, elN, elB, elC];   // apagados quando o curto é informado manualmente
+const guarda = new Map(), ph = new Map();
+camposFonte.forEach(el => ph.set(el, el.placeholder));
 
-function atualizarICC() {
-  if (iccManual) return;
+// Curto calculado [kA] a partir de V, trafo e (opcional) condutor; null se faltar dado do trafo
+function curtoCalculado(){
   const v = parseFloat(elV.value), s = parseFloat(elS.value), z = parseFloat(elZ.value);
-  elICC.value = (v > 0 && s > 0 && z > 0) ? (s / (Math.sqrt(3) * v * (z / 100))).toFixed(2) : '';
+  if (!(v > 0 && s > 0 && z > 0)) return null;
+  const n = parseInt(elN.value, 10), b = elB.value, c = parseFloat(elC.value);
+  const comCabo = n > 0 && Z_CABO.has(b) && c > 0;
+  const Zt = (z / 100) * v * v / (s * 1000);                        // Ω
+  const Zc = comCabo ? Z_CABO.get(b) * (c / 1000) / n : 0;          // Ω
+  const Zbase = v * v / (s * 1000);                                // Ω (base do trafo)
+  return { icc: v / (Math.sqrt(3) * (Zt + Zc)) / 1000, comCabo, Zt, Zc, Zbase, n, b, c };
 }
-[elV, elS, elZ].forEach(el => el.addEventListener('input', () => {
-  if (iccManual && el !== elV) { iccManual = false; iccHint.style.display = 'none'; elS.placeholder = phS; elZ.placeholder = phZ; } // digitou S ou Z: volta ao cálculo
+// Posiciona o comentário logo depois do número (ou do placeholder) digitado no campo
+const medidor = document.createElement('canvas').getContext('2d');
+function posicionarHint(){
+  const cs = getComputedStyle(elICC);
+  medidor.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const txt = elICC.value !== '' ? elICC.value : elICC.placeholder;
+  const x = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) + medidor.measureText(txt).width + 8;
+  iccHint.style.left = x + 'px';
+  iccHint.style.maxWidth = Math.max(0, elICC.clientWidth - x - (MOVEL ? 6 : 28)) + 'px';   // no computador não invade as setas do campo
+}
+function atualizarICC() {
+  if (iccManual) iccHint.textContent = MSG_ICC.manual;
+  else {
+    const r = curtoCalculado();
+    elICC.value = r ? r.icc.toFixed(2) : '';
+    iccHint.textContent = !r ? MSG_ICC.vazio : (r.comCabo ? MSG_ICC.cond : MSG_ICC.trafo);
+  }
+  posicionarHint();
+}
+window.addEventListener('resize', posicionarHint);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(posicionarHint);
+function sairDoManual(restaurar){
+  iccManual = false;
+  camposFonte.forEach(el => {
+    if (restaurar) el.value = guarda.get(el) ?? '';
+    if (el.tagName === 'INPUT') el.placeholder = ph.get(el);
+  });
+}
+[elV, ...camposFonte].forEach(el => el.addEventListener('change', () => {
+  if (iccManual && el !== elV) sairDoManual(false);                 // digitou trafo/condutor: volta ao cálculo
   atualizarICC();
 }));
-elICC.addEventListener('input', () => {          // digitou no ICC: limpa S e Z
+elICC.addEventListener('input', () => {          // digitou no ICC: apaga trafo e condutor
   if (elICC.value.trim() !== '' && !iccManual) {
     iccManual = true;
-    guardaS = elS.value; guardaZ = elZ.value;
-    elS.value = ''; elZ.value = '';
-    elS.placeholder = ''; elZ.placeholder = '';
-    iccHint.style.display = '';
+    camposFonte.forEach(el => { guarda.set(el, el.value); el.value = ''; if (el.tagName === 'INPUT') el.placeholder = ''; });
+  } else if (elICC.value.trim() === '' && iccManual) {
+    sairDoManual(true);                          // apagou o ICC: volta ao cálculo pelo trafo e condutor
   }
+  atualizarICC();
 });
-elICC.addEventListener('change', () => {         // saiu do ICC vazio: restaura S e Z e recalcula
-  if (iccManual && elICC.value.trim() === '') {
-    iccManual = false;
-    elS.value = guardaS; elZ.value = guardaZ;
-    elS.placeholder = phS; elZ.placeholder = phZ;
-    iccHint.style.display = 'none';
-    atualizarICC();
-  }
+elICC.addEventListener('change', () => {         // saiu do ICC vazio: restaura trafo e condutor e recalcula
+  if (iccManual && elICC.value.trim() === '') { sairDoManual(true); atualizarICC(); }
 });
 atualizarICC();
 //#endregion Campo ICC
@@ -1133,11 +1390,10 @@ document.querySelectorAll('.campos input, .campos select').forEach(el => {
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (el === elICC) elICC.dispatchEvent(new Event('change')); // ICC vazio: volta ao cálculo pelo trafo
-    document.getElementById('calc').click();
+    el.blur();   // sair do campo dispara o "change" e recalcula (no celular também fecha o teclado)
   });
 });
-document.getElementById('calc').addEventListener('click', ()=>{
+function calcular(){
   definirEXBT(false);
   limparErro();
   document.querySelectorAll('#kpis [id^="k-"], #etiqueta [id^="et-"]:not(#et-epi):not(#et-titulo):not(#et-sub)').forEach(e => e.textContent = '--');
@@ -1244,8 +1500,8 @@ const tabelaB8 = {
 //Cálculo da Corrente de Curto Circuito Trifásica (ICC)[kA]
 function calcularICC(){
   if (iccManual) return Ik;
-  const ICC = S / (Math.sqrt(3) * V * (Z/100));
-  return ICC;
+  const r = curtoCalculado();      // trafo + condutor (mesmo valor mostrado no campo)
+  return r ? r.icc : 0;
 }
 
 //Cálculo do Fator de Corrente de Arco Reduzida (FCiarc)
@@ -1446,6 +1702,7 @@ function calcularLAS() {
 //#region GetInputs
   const ID = document.getElementById('I').value.trim(); // Identificação do Painel
   const ORIG = document.getElementById('O').value.trim(); // Origem da alimentação (trafo, painel, rede...)
+  const OBS = document.getElementById('OBS').value.trim(); // Observações (vão para o fim da memória de cálculo)
   const V = n(document.getElementById('V').value); // Tensão do Sistema
   const S = n(document.getElementById('S').value); // Potência do Trafo
   const Z = n(document.getElementById('Z').value); // Impedância do Trafo
@@ -1477,7 +1734,6 @@ function calcularLAS() {
       ['Capacete, Óculos de Proteção e Protetor Auricular', 'Vestimenta de Algodão (vedado uso de material sintético)', 'Luvas Multitato', 'Calçado de Couro']
         .map(t => `<li>${t}</li>`).join('') + '</ul>';
     document.getElementById('txt').innerHTML = ''; // o aviso (#mem-exbt) ocupa o lugar da memória
-    document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1279px)').matches ? 'start' : 'nearest' });
     return;
   }
 //Valores Menores que Zero
@@ -1517,10 +1773,10 @@ function calcularLAS() {
   const sep2  = "-".repeat(W) + "\n";
   const v     = (s) => `<span class="v">${s}</span>`;
   const esc   = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const mmIn  = (x) => `${v(fmt(x, 0) + " mm")} / ${v(fmt(x / 25.4, 1) + " in")}`;
+  const mmIn  = (x) => `${v(fmt(x, 0) + "mm")} / ${v(fmt(x / 25.4, 1) + "in")}`;
   const dado  = (sim, rot, val) => ` (${sim}) ${rot}: ${val}\n`;
   const ref   = (rot, m, r, un, dec, sepMR = " / ") =>
-    ` ${rot} - (${v(fmt(m, dec) + " " + un)}${sepMR}${v(fmt(r, dec) + " " + un)})\n`;
+    ` ${rot} - (${v(fmt(m, dec) + un)}${sepMR}${v(fmt(r, dec) + un)})\n`;
   const bloco = (titulo, o, p, un, dec) =>
     ` ${titulo}\n` +
     (V <= 600 ? "" :
@@ -1533,22 +1789,30 @@ function calcularLAS() {
   let out = sep1 + " ".repeat(Math.floor((W - titulo.length) / 2)) + `<b class="tit">${titulo}</b>` + "\n" + sep1;
   const painelFechado = !(E === "VOA" || E === "HOA"); // ao ar livre não há painel: dimensões e FCinvo não são exibidos
 
-  out += dado("I", "Identificação", v(esc(ID || "--")));
-  out += dado("O", "Origem",        v(esc(ORIG || "--")));
-  out += dado("V", "Tensão do Sistema",          v(`${num(V)} V`));
-  if (!iccManual) {
-    out += dado("S", "Potência do Trafo",        v(`${num(S)} kVA`));
-    out += dado("Z", "Impedância do Trafo",      v(`${num(Z)} %`));
+  // Junta dois itens na mesma linha se couberem em W colunas; senão, um em cada linha
+  const visivel = (t) => t.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").length;
+  const juntar  = (a, b) => (visivel(a) + 1 + visivel(b) <= W) ? `${a} ${b}\n` : `${a}\n${b}\n`;
+  const fonte   = iccManual ? null : curtoCalculado();               // trafo + condutor (null se ICC informado)
+  const mOhm    = (z) => fmt(z * 1000, 2) + "mΩ";
+  const dims    = (vals, un, dec) => vals.map(x => v(fmt(x, dec))).join("x") + v(un); // números e unidades em negrito, "x" normal
+
+  out += juntar(` (I) Ident.: ${v(esc(ID || "--"))}`, ` (O) Origem: ${v(esc(ORIG || "--"))}`);
+  if (fonte) {
+    out += ` (V/S/Z) Trafo: ${v(`${num(V)}V`)} - ${v(`${num(S)}kVA`)} - ${v(`${fmt(Z, 2)}%`)} (${v(mOhm(fonte.Zt))})\n`;
+    out += fonte.comCabo
+      ? ` (B/C/Z) Condutor: ${v(`${fonte.n}x${fonte.b.replace('.', ',')}mm²`)} - ${v(`${num(fonte.c)}m`)} - ${v(`${fmt(fonte.Zc / fonte.Zbase * 100, 2)}%`)} (${v(mOhm(fonte.Zc))})\n`
+      : ` (B/C/Z) Condutor: ${v("não informado")}\n`;
+  } else {
+    out += dado("V", "Tensão", v(`${num(V)}V`));
   }
-  if (painelFechado) out += dado("A", "Altura do Painel",           mmIn(A));
-  if (painelFechado) out += dado("L", "Largura do Painel",          mmIn(L));
-  if (painelFechado) out += dado("P", "Profundidade do Painel",     mmIn(P));
+  if (painelFechado) out += ` (A/L/P) Painel: ${dims([A, L, P], "mm", 0)} / ${dims([A / 25.4, L / 25.4, P / 25.4], "in", 1)}\n`;
   out += dado("D", "Distância de Trabalho",      mmIn(D));
-  out += dado("T", "Tempo de Extinção do Arco",  v(`${num(T)} ms`));
   out += dado("G", "Distância entre Eletrodos",  mmIn(G));
-  out += dado("E", "Configuração dos Eletrodos", v(`${E} (${nomeConfig[E]})`));
+  out += dado("T", "Tempo de Extinção do Arco",  v(`${num(T)}ms`));
+  out += dado("E", "Configuração",               v(`${E} (${nomeConfig[E]})`));
   out += sep2;
-  out += dado("ICC", "Corrente de Curto Circuito" + (iccManual ? " (informada)" : ""), v(`${fmt(ICC, 1)} kA`));
+  const origemICC = iccManual ? MSG_ICC.manual : (!fonte ? MSG_ICC.vazio : (fonte.comCabo ? MSG_ICC.cond : MSG_ICC.trafo));
+  out += dado("ICC", "Curto-Circuito", `${v(`${fmt(ICC, 1)}kA`)} ${origemICC}`);
   out += dado("FCiarc", "Fator de Cálculo Corrente Reduzida",     v(fmt(FCiarc, 4)));
   if (painelFechado) out += dado("FCinvo", "Fator de Cálculo Correção do Invólucro", v(fmt(FCinvo, 4)));
   out += sep2;
@@ -1561,10 +1825,29 @@ function calcularLAS() {
   out += "A ABNT NBR 17227:2025 E O IEEE 1584:2018 ORIENTAM QUE OS\n";
   out += "CÁLCULOS SEJAM REALIZADOS COM AS CORRENTES DE ARCO MÉDIAS E\n";
   out += "REDUZIDAS, ADOTANDO O MAIOR VALOR OBTIDO, SENDO:\n\n";
-  out += v(`(IARC) CORRENTE DE ARCO: ${fmt(IARC_final, 1)} kA`) + "\n";
-  out += v(`(EI) ENERGIA INCIDENTE: ${fmt(EI_final, 1)} cal/cm²`) + "\n";
-  out += v(`(LAS) LIMITE DE APROXIMAÇÃO SEGURO: ${fmt(LAS_final, 0)} mm`) + "\n";
+  out += v(`(IARC) CORRENTE DE ARCO: ${fmt(IARC_final, 1)}kA`) + "\n";
+  out += v(`(EI) ENERGIA INCIDENTE: ${fmt(EI_final, 1)}cal/cm²`) + "\n";
+  out += v(`(LAS) LIMITE DE APROXIMAÇÃO SEGURO: ${fmt(LAS_final, 0)}mm`) + "\n";
   out += sep1;
+  if (OBS) {   // observações quebradas em linhas de até W colunas
+    const linhasObs = [];
+    // Justifica a linha completando com espaços entre as palavras até W colunas (a última linha do parágrafo fica alinhada à esquerda)
+    const justificar = (lin) => {
+      const pals = lin.split(" "); if (pals.length < 2) return lin;
+      let falta = W - lin.length; const vaos = pals.length - 1;
+      return pals.map((p, k) => k < vaos ? p + " ".repeat(1 + Math.floor(falta / vaos) + (k < falta % vaos ? 1 : 0)) : p).join("");
+    };
+    OBS.split(/\r?\n/).forEach(par => {
+      const doPar = []; let lin = "";
+      par.split(/\s+/).filter(Boolean).forEach(pal => {
+        while (pal.length > W) { if (lin) { doPar.push(lin); lin = ""; } doPar.push(pal.slice(0, W)); pal = pal.slice(W); }
+        if (!lin) lin = pal; else if ((lin + " " + pal).length <= W) lin += " " + pal; else { doPar.push(lin); lin = pal; }
+      });
+      doPar.push(lin);
+      doPar.forEach((l, k) => linhasObs.push(k < doPar.length - 1 ? justificar(l) : l));
+    });
+    out += `<b class="tit">OBSERVAÇÕES:</b>\n` + linhasObs.map(esc).join("\n") + "\n" + sep1;
+  }
 
   //#region Cartões de resultado
   const kpi = (id, m, r, fin, dec) => {
@@ -1594,9 +1877,13 @@ function calcularLAS() {
   //#endregion Etiqueta
   //#endregion Cartões de resultado
   document.getElementById('txt').innerHTML = out;
-  document.getElementById('kpis').scrollIntoView({ behavior: 'smooth', block: window.matchMedia('(max-width:1279px)').matches ? 'start' : 'nearest' });
   //#endregion Resultados
-});
+}
+// Cálculo automático: recalcula ao sair de um campo, ao dar Enter ou ao trocar uma opção (não enquanto digita)
+function recalcular(){ calcular(); sincronizarTitulo(); agendarAjuste(); }
+document.querySelectorAll('.painelEntrada input:not([type=file]), .painelEntrada select, .painelEntrada textarea')
+  .forEach(el => el.addEventListener('change', recalcular));
+recalcular();
 </script>
 </body>
 </html>
